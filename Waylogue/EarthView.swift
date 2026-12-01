@@ -52,47 +52,34 @@ private struct GlobeRealityView: UIViewRepresentable {
         )
 
         let globeAnchor = AnchorEntity()
+        let globeMaterial: SimpleMaterial
+        if let texture = try? TextureResource.load(named: "earth-political") {
+            var material = SimpleMaterial(
+                color: UIColor.white,
+                roughness: 0.86,
+                isMetallic: false
+            )
+            material.color = .init(tint: UIColor.white, texture: MaterialParameters.Texture(texture))
+            globeMaterial = material
+        } else {
+            globeMaterial = SimpleMaterial(
+                color: UIColor(
+                    red: 0.06,
+                    green: 0.23,
+                    blue: 0.35,
+                    alpha: 1
+                ),
+                roughness: 0.86,
+                isMetallic: false
+            )
+        }
+
         let globe = ModelEntity(
             mesh: .generateSphere(radius: 1),
-            materials: [
-                SimpleMaterial(
-                    color: UIColor(
-                        red: 0.06,
-                        green: 0.23,
-                        blue: 0.35,
-                        alpha: 1
-                    ),
-                    roughness: 0.78,
-                    isMetallic: true
-                )
-            ]
+            materials: [globeMaterial]
         )
         globe.name = "globe"
         globeAnchor.addChild(globe)
-
-        let landMaterial = SimpleMaterial(
-            color: UIColor(
-                red: 0.31,
-                green: 0.57,
-                blue: 0.42,
-                alpha: 1
-            ),
-            roughness: 0.92,
-            isMetallic: false
-        )
-
-        for (latitude, longitude) in Self.landMasses {
-            let marker = ModelEntity(
-                mesh: .generateSphere(radius: 0.075),
-                materials: [landMaterial]
-            )
-            marker.position = Self.position(
-                latitude: latitude,
-                longitude: longitude,
-                radius: 1.01
-            )
-            globe.addChild(marker)
-        }
 
         let markerContainer = Entity()
         markerContainer.name = "journeyMarkers"
@@ -212,17 +199,6 @@ private struct GlobeRealityView: UIViewRepresentable {
             }
         }
     }
-
-    private static let landMasses: [(Float, Float)] = [
-        (45, -100),
-        (38, -75),
-        (-12, -55),
-        (10, 20),
-        (50, 20),
-        (25, 80),
-        (-22, 135),
-        (36, 138)
-    ]
 
     static func position(
         latitude: Float,

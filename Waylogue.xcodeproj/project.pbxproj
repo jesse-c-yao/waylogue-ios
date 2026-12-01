@@ -11,6 +11,7 @@
 		210C53B0443DDE37F1293450 /* AppCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BD00EC95F34910D7CE63CD2 /* AppCopy.swift */; };
 		300BE2C364594B9262B8BA8A /* zh-CN.json in Resources */ = {isa = PBXBuildFile; fileRef = 77047CCFDF6D15AD5C1D48DF /* zh-CN.json */; };
 		503193454D352C1DAC39967F /* JourneyListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA91453DF45D82A8C4B06A80 /* JourneyListView.swift */; };
+		57A286691138A45303F6A3C5 /* earth-political.png in Resources */ = {isa = PBXBuildFile; fileRef = 1ADD0B6A2E05A8C9010D8E3B /* earth-political.png */; };
 		6C079E457D651F3565408AE4 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99AC9079470F7352F760DF41 /* HomeView.swift */; };
 		72E0E94B8367AE15F610F680 /* JourneyDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 098C867E319D95F606686D09 /* JourneyDetailView.swift */; };
 		7CAB00D7E81B946B4D5ACB38 /* WaylogueData in Frameworks */ = {isa = PBXBuildFile; productRef = 9389251904E35FA72DC3AF8B /* WaylogueData */; };
@@ -28,6 +29,7 @@
 		098C867E319D95F606686D09 /* JourneyDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyDetailView.swift; sourceTree = "<group>"; };
 		09C2915200EECEFC62A4134A /* WaylogueApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaylogueApp.swift; sourceTree = "<group>"; };
 		0E8630F722EB8A295648D4D8 /* LocationPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPickerView.swift; sourceTree = "<group>"; };
+		1ADD0B6A2E05A8C9010D8E3B /* earth-political.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "earth-political.png"; sourceTree = "<group>"; };
 		37DA5027A1C190D1813CDDBE /* Waylogue.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Waylogue.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5D9C42F87FBA3B1CB5D19B80 /* en-US.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "en-US.json"; sourceTree = "<group>"; };
 		73C4AD808CD8F5A22DBF9857 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
@@ -86,6 +88,7 @@
 		6CB5D2D21E1F26AE0D7CBAED /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				1ADD0B6A2E05A8C9010D8E3B /* earth-political.png */,
 				5D9C42F87FBA3B1CB5D19B80 /* en-US.json */,
 				77047CCFDF6D15AD5C1D48DF /* zh-CN.json */,
 			);
@@ -170,6 +173,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				57A286691138A45303F6A3C5 /* earth-political.png in Resources */,
 				B2452AC5557EE73DE2B6E46D /* en-US.json in Resources */,
 				300BE2C364594B9262B8BA8A /* zh-CN.json in Resources */,
 			);
