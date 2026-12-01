@@ -1,0 +1,16 @@
+{
+  "waylogue": {
+    "brand": {
+      "english": "WAYLOGUE",
+      "chinese": "漫游集"
+    },
+    "splash": {
+      "loading": "Opening your atlas..."
+    },
+    "home": {
+      "earth": "Earth",
+      "journey": "Journey",
+      "journey-empty": "Your journeys will gather here."
+    }
+  }
+}

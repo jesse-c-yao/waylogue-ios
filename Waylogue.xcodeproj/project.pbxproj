@@ -1,0 +1,394 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0346D37EA45D7ACDF694E84D /* CreateJourneyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 031739EA6D16E44B077442B9 /* CreateJourneyView.swift */; };
+		15E2917E3467DDF5716F94C4 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D12FFA847206CF4B48C9985A /* AppModel.swift */; };
+		210C53B0443DDE37F1293450 /* AppCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BD00EC95F34910D7CE63CD2 /* AppCopy.swift */; };
+		300BE2C364594B9262B8BA8A /* zh-CN.json in Resources */ = {isa = PBXBuildFile; fileRef = 77047CCFDF6D15AD5C1D48DF /* zh-CN.json */; };
+		503193454D352C1DAC39967F /* JourneyListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA91453DF45D82A8C4B06A80 /* JourneyListView.swift */; };
+		6C079E457D651F3565408AE4 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99AC9079470F7352F760DF41 /* HomeView.swift */; };
+		7CAB00D7E81B946B4D5ACB38 /* WaylogueData in Frameworks */ = {isa = PBXBuildFile; productRef = 9389251904E35FA72DC3AF8B /* WaylogueData */; };
+		87AD4F17257D086B5A0FF1D9 /* WaylogueApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09C2915200EECEFC62A4134A /* WaylogueApp.swift */; };
+		8A044063655304D6C420B0B0 /* EarthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60667D77210D416476FEADD /* EarthView.swift */; };
+		AF3E7BB77B9309E4E0A7DA08 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73C4AD808CD8F5A22DBF9857 /* RootView.swift */; };
+		B2452AC5557EE73DE2B6E46D /* en-US.json in Resources */ = {isa = PBXBuildFile; fileRef = 5D9C42F87FBA3B1CB5D19B80 /* en-US.json */; };
+		F1749AEF9D590D5C76CB7502 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1E230373FEFE888E3455180 /* AppTheme.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		031739EA6D16E44B077442B9 /* CreateJourneyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateJourneyView.swift; sourceTree = "<group>"; };
+		09C2915200EECEFC62A4134A /* WaylogueApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaylogueApp.swift; sourceTree = "<group>"; };
+		37DA5027A1C190D1813CDDBE /* Waylogue.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Waylogue.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5D9C42F87FBA3B1CB5D19B80 /* en-US.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "en-US.json"; sourceTree = "<group>"; };
+		73C4AD808CD8F5A22DBF9857 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		77047CCFDF6D15AD5C1D48DF /* zh-CN.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "zh-CN.json"; sourceTree = "<group>"; };
+		7BD00EC95F34910D7CE63CD2 /* AppCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCopy.swift; sourceTree = "<group>"; };
+		99AC9079470F7352F760DF41 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		AA91453DF45D82A8C4B06A80 /* JourneyListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyListView.swift; sourceTree = "<group>"; };
+		C1E230373FEFE888E3455180 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		C60667D77210D416476FEADD /* EarthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthView.swift; sourceTree = "<group>"; };
+		D12FFA847206CF4B48C9985A /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		DC9018AA7294FD8614806B94 /* backend */ = {isa = PBXFileReference; lastKnownFileType = folder; name = backend; path = ../backend; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D79D4A95BCE471453D8668AC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7CAB00D7E81B946B4D5ACB38 /* WaylogueData in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		03EC2DD0EE5A1658BA00A1C5 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				DC9018AA7294FD8614806B94 /* backend */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		6AA9DA601D27FD24089BA8CD /* Waylogue */ = {
+			isa = PBXGroup;
+			children = (
+				7BD00EC95F34910D7CE63CD2 /* AppCopy.swift */,
+				D12FFA847206CF4B48C9985A /* AppModel.swift */,
+				C1E230373FEFE888E3455180 /* AppTheme.swift */,
+				031739EA6D16E44B077442B9 /* CreateJourneyView.swift */,
+				C60667D77210D416476FEADD /* EarthView.swift */,
+				99AC9079470F7352F760DF41 /* HomeView.swift */,
+				AA91453DF45D82A8C4B06A80 /* JourneyListView.swift */,
+				73C4AD808CD8F5A22DBF9857 /* RootView.swift */,
+				09C2915200EECEFC62A4134A /* WaylogueApp.swift */,
+				6CB5D2D21E1F26AE0D7CBAED /* Resources */,
+			);
+			path = Waylogue;
+			sourceTree = "<group>";
+		};
+		6CB5D2D21E1F26AE0D7CBAED /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				5D9C42F87FBA3B1CB5D19B80 /* en-US.json */,
+				77047CCFDF6D15AD5C1D48DF /* zh-CN.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		990BECF54C8A3E2D82149087 = {
+			isa = PBXGroup;
+			children = (
+				03EC2DD0EE5A1658BA00A1C5 /* Packages */,
+				6AA9DA601D27FD24089BA8CD /* Waylogue */,
+				F1B118925272FA4C5E90D024 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F1B118925272FA4C5E90D024 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				37DA5027A1C190D1813CDDBE /* Waylogue.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		EE1680843004B1E067DE3AEC /* Waylogue */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AEC6E369145C4C320A5340C0 /* Build configuration list for PBXNativeTarget "Waylogue" */;
+			buildPhases = (
+				671258A494E1E6246EB72E36 /* Sources */,
+				18B5EFEFAC2654848E095AC0 /* Resources */,
+				D79D4A95BCE471453D8668AC /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Waylogue;
+			packageProductDependencies = (
+				9389251904E35FA72DC3AF8B /* WaylogueData */,
+			);
+			productName = Waylogue;
+			productReference = 37DA5027A1C190D1813CDDBE /* Waylogue.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		36D77DAF71DD94D098CCEDA6 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 2F7B9F6402D3E0A4E2B6E5AC /* Build configuration list for PBXProject "Waylogue" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 990BECF54C8A3E2D82149087;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B0836E228CAB441A87795EBB /* XCLocalSwiftPackageReference "../backend" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = F1B118925272FA4C5E90D024 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				EE1680843004B1E067DE3AEC /* Waylogue */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		18B5EFEFAC2654848E095AC0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B2452AC5557EE73DE2B6E46D /* en-US.json in Resources */,
+				300BE2C364594B9262B8BA8A /* zh-CN.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		671258A494E1E6246EB72E36 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				210C53B0443DDE37F1293450 /* AppCopy.swift in Sources */,
+				15E2917E3467DDF5716F94C4 /* AppModel.swift in Sources */,
+				F1749AEF9D590D5C76CB7502 /* AppTheme.swift in Sources */,
+				0346D37EA45D7ACDF694E84D /* CreateJourneyView.swift in Sources */,
+				8A044063655304D6C420B0B0 /* EarthView.swift in Sources */,
+				6C079E457D651F3565408AE4 /* HomeView.swift in Sources */,
+				503193454D352C1DAC39967F /* JourneyListView.swift in Sources */,
+				AF3E7BB77B9309E4E0A7DA08 /* RootView.swift in Sources */,
+				87AD4F17257D086B5A0FF1D9 /* WaylogueApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		29ABBD3F1C00F2B57D94EE70 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Waylogue;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.waylogue.app;
+				PRODUCT_NAME = Waylogue;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		429CD45F2B199EE624A7A422 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Waylogue;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.waylogue.app;
+				PRODUCT_NAME = Waylogue;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		5686DF02AA7ABB572BDA9842 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		B7A8F566BE5BE8B7F683956E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2F7B9F6402D3E0A4E2B6E5AC /* Build configuration list for PBXProject "Waylogue" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B7A8F566BE5BE8B7F683956E /* Debug */,
+				5686DF02AA7ABB572BDA9842 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AEC6E369145C4C320A5340C0 /* Build configuration list for PBXNativeTarget "Waylogue" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				29ABBD3F1C00F2B57D94EE70 /* Debug */,
+				429CD45F2B199EE624A7A422 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		B0836E228CAB441A87795EBB /* XCLocalSwiftPackageReference "../backend" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../backend;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		9389251904E35FA72DC3AF8B /* WaylogueData */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WaylogueData;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 36D77DAF71DD94D098CCEDA6 /* Project object */;
+}

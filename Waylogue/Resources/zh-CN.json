@@ -1,0 +1,16 @@
+{
+  "waylogue": {
+    "brand": {
+      "english": "WAYLOGUE",
+      "chinese": "漫游集"
+    },
+    "splash": {
+      "loading": "正在打开你的漫游集…"
+    },
+    "home": {
+      "earth": "地球",
+      "journey": "旅程",
+      "journey-empty": "走过的地方，会在这里成为你的漫游集。"
+    }
+  }
+}

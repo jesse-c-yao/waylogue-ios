@@ -1,0 +1,73 @@
+import Foundation
+
+struct AppCopy {
+    struct Waylogue: Decodable {
+        struct Brand: Decodable {
+            let english: String
+            let chinese: String
+        }
+
+        struct Splash: Decodable {
+            let loading: String
+        }
+
+        struct Home: Decodable {
+            let earth: String
+            let journey: String
+            let journeyEmpty: String
+
+            enum CodingKeys: String, CodingKey {
+                case earth
+                case journey
+                case journeyEmpty = "journey-empty"
+            }
+        }
+
+        let brand: Brand
+        let splash: Splash
+        let home: Home
+    }
+
+    struct Root: Decodable {
+        let waylogue: Waylogue
+    }
+
+    let waylogue: Waylogue
+}
+
+enum AppCopyProvider {
+    static let current: AppCopy = {
+        let preferredLanguage = Locale.current.language.languageCode?.identifier
+        let resourceName = preferredLanguage == "zh" ? "zh-CN" : "en-US"
+
+        for subdirectory in ["Content", nil] {
+            guard let url = Bundle.main.url(
+                forResource: resourceName,
+                withExtension: "json",
+                subdirectory: subdirectory
+            ) else {
+                continue
+            }
+
+            do {
+                let data = try Data(contentsOf: url)
+                let root = try JSONDecoder().decode(AppCopy.Root.self, from: data)
+                return AppCopy(waylogue: root.waylogue)
+            } catch {
+                assertionFailure("Unable to load \(resourceName): \(error)")
+            }
+        }
+
+        return AppCopy(
+            waylogue: .init(
+                brand: .init(english: "WAYLOGUE", chinese: "漫游集"),
+                splash: .init(loading: "Opening your atlas..."),
+                home: .init(
+                    earth: "Earth",
+                    journey: "Journey",
+                    journeyEmpty: "Your journeys will gather here."
+                )
+            )
+        )
+    }()
+}
