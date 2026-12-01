@@ -49,7 +49,7 @@ struct HomeView: View {
                 }
             }
             .sheet(isPresented: $isCreatingJourney) {
-                CreateJourneyView { journey in
+                JourneyEditorView { journey in
                     Task {
                         await model.add(journey)
                     }

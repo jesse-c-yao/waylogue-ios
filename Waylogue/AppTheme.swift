@@ -8,4 +8,5 @@ enum AppTheme {
     static let accent = Color(red: 0.45, green: 0.78, blue: 0.69)
     static let ocean = Color(red: 0.06, green: 0.23, blue: 0.35)
     static let land = Color(red: 0.31, green: 0.57, blue: 0.42)
+    static let danger = Color(red: 0.9, green: 0.35, blue: 0.35)
 }

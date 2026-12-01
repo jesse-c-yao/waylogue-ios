@@ -27,4 +27,22 @@ final class AppModel: ObservableObject {
             errorMessage = error.localizedDescription
         }
     }
+
+    func update(_ journey: Journey) async {
+        do {
+            journeys = try await store.update(journey)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func delete(_ journey: Journey) async -> Bool {
+        do {
+            journeys = try await store.delete(id: journey.id)
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
 }

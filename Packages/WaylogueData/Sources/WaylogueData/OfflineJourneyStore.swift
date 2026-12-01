@@ -2,11 +2,14 @@ import Foundation
 
 public enum OfflineJourneyStoreError: Error, LocalizedError {
     case unsupportedArchiveVersion(Int)
+    case journeyNotFound(UUID)
 
     public var errorDescription: String? {
         switch self {
         case let .unsupportedArchiveVersion(version):
             return "Unsupported Waylogue archive version: \(version)"
+        case let .journeyNotFound(id):
+            return "Journey not found: \(id.uuidString)"
         }
     }
 }
@@ -46,9 +49,30 @@ public actor OfflineJourneyStore {
     public func add(_ journey: Journey) throws -> [Journey] {
         var journeys = try load()
         journeys.append(journey)
-        journeys.sort { $0.startDate > $1.startDate }
         try save(journeys)
-        return journeys
+        return try load()
+    }
+
+    public func update(_ journey: Journey) throws -> [Journey] {
+        var journeys = try load()
+        guard let index = journeys.firstIndex(where: { $0.id == journey.id }) else {
+            throw OfflineJourneyStoreError.journeyNotFound(journey.id)
+        }
+
+        journeys[index] = journey
+        try save(journeys)
+        return try load()
+    }
+
+    public func delete(id: Journey.ID) throws -> [Journey] {
+        var journeys = try load()
+        guard let index = journeys.firstIndex(where: { $0.id == id }) else {
+            throw OfflineJourneyStoreError.journeyNotFound(id)
+        }
+
+        journeys.remove(at: index)
+        try save(journeys)
+        return try load()
     }
 
     public func exportArchive() throws -> Data {
@@ -64,9 +88,8 @@ public actor OfflineJourneyStore {
             )
         }
 
-        let journeys = archive.journeys.sorted { $0.startDate > $1.startDate }
-        try save(journeys)
-        return journeys
+        try save(archive.journeys)
+        return try load()
     }
 
     private static func defaultFileURL(fileManager: FileManager) -> URL {

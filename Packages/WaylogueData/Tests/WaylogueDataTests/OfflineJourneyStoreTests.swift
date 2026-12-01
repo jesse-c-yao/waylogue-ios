@@ -26,6 +26,31 @@ struct OfflineJourneyStoreTests {
         #expect(loaded == [journey])
     }
 
+    @Test("Journey updates and deletions persist")
+    func journeyUpdateAndDelete() async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let fileURL = directory.appendingPathComponent("journeys.json")
+        let store = OfflineJourneyStore(fileURL: fileURL)
+
+        var journey = Journey(
+            title: "Osaka",
+            destination: "Osaka, Japan",
+            startDate: Date(timeIntervalSince1970: 1_720_000_000),
+            endDate: Date(timeIntervalSince1970: 1_720_172_800)
+        )
+
+        _ = try await store.add(journey)
+
+        journey.title = "Osaka and Kyoto"
+        journey.notes = "Updated locally."
+        let updated = try await store.update(journey)
+        #expect(updated == [journey])
+
+        let remaining = try await store.delete(id: journey.id)
+        #expect(remaining.isEmpty)
+    }
+
     @Test("Archive export can be imported")
     func archiveRoundTrip() async throws {
         let directory = FileManager.default.temporaryDirectory
