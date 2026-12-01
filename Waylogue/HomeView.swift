@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 enum HomeMode: String, CaseIterable, Identifiable {
     case earth
@@ -13,6 +14,9 @@ struct HomeView: View {
     @EnvironmentObject private var model: AppModel
     @State private var mode: HomeMode = .earth
     @State private var isCreatingJourney = false
+    @State private var isExporting = false
+    @State private var isImporting = false
+    @State private var exportDocument = WaylogueArchiveDocument(data: Data())
 
     var body: some View {
         NavigationStack {
@@ -38,6 +42,24 @@ struct HomeView: View {
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
+                        Button {
+                            exportAtlas()
+                        } label: {
+                            Label("Export Atlas", systemImage: "square.and.arrow.up")
+                        }
+
+                        Button {
+                            isImporting = true
+                        } label: {
+                            Label("Import Atlas", systemImage: "square.and.arrow.down")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                }
+
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         isCreatingJourney = true
@@ -55,6 +77,23 @@ struct HomeView: View {
                     }
                 }
             }
+            .fileExporter(
+                isPresented: $isExporting,
+                document: exportDocument,
+                contentType: .json,
+                defaultFilename: "waylogue-atlas"
+            ) { result in
+                if case let .failure(error) = result {
+                    model.errorMessage = error.localizedDescription
+                }
+            }
+            .fileImporter(
+                isPresented: $isImporting,
+                allowedContentTypes: [.json],
+                allowsMultipleSelection: false
+            ) { result in
+                importAtlas(result)
+            }
             .alert(
                 "Unable to load journeys",
                 isPresented: Binding(
@@ -70,5 +109,38 @@ struct HomeView: View {
             }
         }
         .tint(AppTheme.accent)
+    }
+
+    private func exportAtlas() {
+        Task {
+            guard let data = await model.exportArchive() else {
+                return
+            }
+
+            exportDocument = WaylogueArchiveDocument(data: data)
+            isExporting = true
+        }
+    }
+
+    private func importAtlas(_ result: Result<[URL], Error>) {
+        Task {
+            do {
+                guard let url = try result.get().first else {
+                    return
+                }
+
+                let accessed = url.startAccessingSecurityScopedResource()
+                defer {
+                    if accessed {
+                        url.stopAccessingSecurityScopedResource()
+                    }
+                }
+
+                let data = try Data(contentsOf: url)
+                _ = await model.importArchive(data)
+            } catch {
+                model.errorMessage = error.localizedDescription
+            }
+        }
     }
 }

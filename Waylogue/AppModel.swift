@@ -45,4 +45,23 @@ final class AppModel: ObservableObject {
             return false
         }
     }
+
+    func exportArchive() async -> Data? {
+        do {
+            return try await store.exportArchive()
+        } catch {
+            errorMessage = error.localizedDescription
+            return nil
+        }
+    }
+
+    func importArchive(_ data: Data) async -> Bool {
+        do {
+            journeys = try await store.importArchive(data)
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
 }

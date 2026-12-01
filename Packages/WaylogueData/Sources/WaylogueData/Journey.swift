@@ -9,6 +9,8 @@ public struct Journey: Codable, Hashable, Identifiable, Sendable {
     public var companions: [String]
     public var notes: String
     public var coverImageData: Data?
+    public var latitude: Double?
+    public var longitude: Double?
     public var createdAt: Date
 
     public init(
@@ -20,6 +22,8 @@ public struct Journey: Codable, Hashable, Identifiable, Sendable {
         companions: [String] = [],
         notes: String = "",
         coverImageData: Data? = nil,
+        latitude: Double? = nil,
+        longitude: Double? = nil,
         createdAt: Date = Date()
     ) {
         self.id = id
@@ -30,7 +34,13 @@ public struct Journey: Codable, Hashable, Identifiable, Sendable {
         self.companions = companions
         self.notes = notes
         self.coverImageData = coverImageData
+        self.latitude = latitude
+        self.longitude = longitude
         self.createdAt = createdAt
+    }
+
+    public var hasCoordinate: Bool {
+        latitude != nil && longitude != nil
     }
 }
 

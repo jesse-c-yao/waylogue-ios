@@ -15,7 +15,7 @@ struct EarthView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            GlobeRealityView()
+            GlobeRealityView(journeys: model.journeys)
                 .ignoresSafeArea(edges: .bottom)
 
             VStack(alignment: .leading, spacing: 8) {
@@ -48,18 +48,34 @@ struct EarthView: View {
         .background(AppTheme.background)
     }
 
-    private func coordinate(for journey: WaylogueData.Journey) -> CLLocationCoordinate2D? {
-        nil
+    private func coordinate(
+        for journey: WaylogueData.Journey
+    ) -> CLLocationCoordinate2D? {
+        guard let latitude = journey.latitude,
+              let longitude = journey.longitude else {
+            return nil
+        }
+
+        return CLLocationCoordinate2D(
+            latitude: latitude,
+            longitude: longitude
+        )
     }
 }
 
 private struct GlobeRealityView: UIViewRepresentable {
+    let journeys: [Journey]
+
     func makeCoordinator() -> Coordinator {
         Coordinator()
     }
 
     func makeUIView(context: Context) -> ARView {
-        let arView = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
+        let arView = ARView(
+            frame: .zero,
+            cameraMode: .nonAR,
+            automaticallyConfigureSession: false
+        )
         arView.renderOptions.insert(.disableGroundingShadows)
         arView.environment.background = .color(
             UIColor(
@@ -71,19 +87,20 @@ private struct GlobeRealityView: UIViewRepresentable {
         )
 
         let globeAnchor = AnchorEntity()
-        let oceanMaterial = SimpleMaterial(
-            color: UIColor(
-                red: 0.06,
-                green: 0.23,
-                blue: 0.35,
-                alpha: 1
-            ),
-            roughness: 0.78,
-            isMetallic: true
-        )
         let globe = ModelEntity(
             mesh: .generateSphere(radius: 1),
-            materials: [oceanMaterial]
+            materials: [
+                SimpleMaterial(
+                    color: UIColor(
+                        red: 0.06,
+                        green: 0.23,
+                        blue: 0.35,
+                        alpha: 1
+                    ),
+                    roughness: 0.78,
+                    isMetallic: true
+                )
+            ]
         )
         globe.name = "globe"
         globeAnchor.addChild(globe)
@@ -112,8 +129,14 @@ private struct GlobeRealityView: UIViewRepresentable {
             globe.addChild(marker)
         }
 
+        let markerContainer = Entity()
+        markerContainer.name = "journeyMarkers"
+        globe.addChild(markerContainer)
+
         arView.scene.addAnchor(globeAnchor)
         context.coordinator.globe = globe
+        context.coordinator.markerContainer = markerContainer
+        context.coordinator.rebuildJourneyMarkers(journeys)
 
         let camera = PerspectiveCamera()
         camera.camera.fieldOfViewInDegrees = 48
@@ -136,10 +159,13 @@ private struct GlobeRealityView: UIViewRepresentable {
         return arView
     }
 
-    func updateUIView(_ uiView: ARView, context: Context) {}
+    func updateUIView(_ uiView: ARView, context: Context) {
+        context.coordinator.rebuildJourneyMarkers(journeys)
+    }
 
     final class Coordinator: NSObject {
         var globe: Entity?
+        var markerContainer: Entity?
 
         @objc
         func handlePan(_ gesture: UIPanGestureRecognizer) {
@@ -154,6 +180,44 @@ private struct GlobeRealityView: UIViewRepresentable {
             )
             gesture.setTranslation(.zero, in: gesture.view)
         }
+
+        func rebuildJourneyMarkers(_ journeys: [Journey]) {
+            guard let markerContainer else {
+                return
+            }
+
+            markerContainer.children.removeAll()
+
+            let material = SimpleMaterial(
+                color: UIColor(
+                    red: 0.95,
+                    green: 0.36,
+                    blue: 0.28,
+                    alpha: 1
+                ),
+                roughness: 0.65,
+                isMetallic: false
+            )
+
+            for journey in journeys {
+                guard let latitude = journey.latitude,
+                      let longitude = journey.longitude else {
+                    continue
+                }
+
+                let marker = ModelEntity(
+                    mesh: .generateSphere(radius: 0.045),
+                    materials: [material]
+                )
+                marker.name = "journey-\(journey.id.uuidString)"
+                marker.position = GlobeRealityView.position(
+                    latitude: Float(latitude),
+                    longitude: Float(longitude),
+                    radius: 1.04
+                )
+                markerContainer.addChild(marker)
+            }
+        }
     }
 
     private static let landMasses: [(Float, Float)] = [
@@ -167,7 +231,7 @@ private struct GlobeRealityView: UIViewRepresentable {
         (36, 138)
     ]
 
-    private static func position(
+    static func position(
         latitude: Float,
         longitude: Float,
         radius: Float

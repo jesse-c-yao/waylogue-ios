@@ -1,3 +1,4 @@
+import MapKit
 import SwiftUI
 import UIKit
 import WaylogueData
@@ -53,6 +54,26 @@ struct JourneyDetailView: View {
                     )
                     .font(.headline)
                     .foregroundStyle(AppTheme.accent)
+                }
+
+                if let coordinate = coordinate(for: journey) {
+                    Map(
+                        initialPosition: .region(
+                            MKCoordinateRegion(
+                                center: coordinate,
+                                span: MKCoordinateSpan(
+                                    latitudeDelta: 4,
+                                    longitudeDelta: 4
+                                )
+                            )
+                        )
+                    ) {
+                        Marker(journey.title, coordinate: coordinate)
+                            .tint(AppTheme.accent)
+                    }
+                    .frame(height: 190)
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                    .allowsHitTesting(false)
                 }
 
                 HStack(spacing: 14) {
@@ -156,5 +177,19 @@ struct JourneyDetailView: View {
         .padding(14)
         .background(AppTheme.surface)
         .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func coordinate(
+        for journey: Journey
+    ) -> CLLocationCoordinate2D? {
+        guard let latitude = journey.latitude,
+              let longitude = journey.longitude else {
+            return nil
+        }
+
+        return CLLocationCoordinate2D(
+            latitude: latitude,
+            longitude: longitude
+        )
     }
 }

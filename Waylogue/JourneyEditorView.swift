@@ -14,6 +14,9 @@ struct JourneyEditorView: View {
     @State private var notes: String
     @State private var coverImageData: Data?
     @State private var selectedPhotoItem: PhotosPickerItem?
+    @State private var latitude: Double?
+    @State private var longitude: Double?
+    @State private var isChoosingLocation = false
 
     private let existingJourney: Journey?
     private let onSave: (Journey) -> Void
@@ -38,6 +41,8 @@ struct JourneyEditorView: View {
         )
         _notes = State(initialValue: journey?.notes ?? "")
         _coverImageData = State(initialValue: journey?.coverImageData)
+        _latitude = State(initialValue: journey?.latitude)
+        _longitude = State(initialValue: journey?.longitude)
     }
 
     var body: some View {
@@ -46,6 +51,23 @@ struct JourneyEditorView: View {
                 Section("Journey") {
                     TextField("Title", text: $title)
                     TextField("Destination", text: $destination)
+                }
+
+                Section("Location") {
+                    if let latitude, let longitude {
+                        LabeledContent(
+                            "Coordinates",
+                            value: String(
+                                format: "%.4f, %.4f",
+                                latitude,
+                                longitude
+                            )
+                        )
+                    }
+
+                    Button(latitude == nil ? "Choose on map" : "Change location") {
+                        isChoosingLocation = true
+                    }
                 }
 
                 Section("Dates") {
@@ -117,6 +139,12 @@ struct JourneyEditorView: View {
             .task(id: selectedPhotoItem) {
                 await loadSelectedPhoto()
             }
+            .sheet(isPresented: $isChoosingLocation) {
+                LocationPickerView(
+                    latitude: $latitude,
+                    longitude: $longitude
+                )
+            }
         }
     }
 
@@ -140,6 +168,8 @@ struct JourneyEditorView: View {
             companions: parsedCompanions,
             notes: notes,
             coverImageData: coverImageData,
+            latitude: latitude,
+            longitude: longitude,
             createdAt: existingJourney?.createdAt ?? Date()
         )
 
