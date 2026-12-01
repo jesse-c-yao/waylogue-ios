@@ -9,10 +9,15 @@ struct EarthView: View {
     @EnvironmentObject private var model: AppModel
     @State private var zoomPercent = 100.0
 
+    private var visitedCountryCodes: Set<String> {
+        Set(model.journeys.compactMap(\.countryCode))
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
             GlobeRealityView(
                 journeys: model.journeys,
+                visitedCountryCodes: visitedCountryCodes,
                 zoomPercent: $zoomPercent
             )
             .ignoresSafeArea(edges: .bottom)
@@ -62,6 +67,7 @@ struct EarthView: View {
 
 private struct GlobeRealityView: UIViewRepresentable {
     let journeys: [Journey]
+    let visitedCountryCodes: Set<String>
     @Binding var zoomPercent: Double
 
     func makeCoordinator() -> Coordinator {
@@ -99,7 +105,11 @@ private struct GlobeRealityView: UIViewRepresentable {
         arView.scene.addAnchor(globeAnchor)
         context.coordinator.globe = globe
         context.coordinator.markerContainer = markerContainer
-        context.coordinator.update(zoomPercent: zoomPercent, journeys: journeys)
+        context.coordinator.update(
+            zoomPercent: zoomPercent,
+            journeys: journeys,
+            visitedCountryCodes: visitedCountryCodes
+        )
 
         let camera = PerspectiveCamera()
         camera.camera.fieldOfViewInDegrees = 48
@@ -133,10 +143,12 @@ private struct GlobeRealityView: UIViewRepresentable {
         context.coordinator.zoomPercent = $zoomPercent
         context.coordinator.update(
             zoomPercent: zoomPercent,
-            journeys: journeys
+            journeys: journeys,
+            visitedCountryCodes: visitedCountryCodes
         )
     }
 
+    @MainActor
     final class Coordinator: NSObject {
         var globe: ModelEntity?
         var markerContainer: Entity?
@@ -145,8 +157,9 @@ private struct GlobeRealityView: UIViewRepresentable {
         private var yaw: Float = 0
         private var pitch: Float = 0
         private var pinchStartZoom = 100.0
-        private var currentTextureName = ""
-        private let languageCode = AppCopyProvider.currentLanguageCode
+        private var requestedTextureKey = ""
+        private var textureRequestID = UUID()
+        private var visitedCountryCodes: Set<String> = []
 
         init(zoomPercent: Binding<Double>) {
             self.zoomPercent = zoomPercent
@@ -177,12 +190,16 @@ private struct GlobeRealityView: UIViewRepresentable {
             let clampedZoom = min(max(proposedZoom, 50), 200)
             zoomPercent.wrappedValue = clampedZoom
             applyZoom(clampedZoom)
-            updateTexture(zoomPercent: clampedZoom)
         }
 
-        func update(zoomPercent: Double, journeys: [Journey]) {
+        func update(
+            zoomPercent: Double,
+            journeys: [Journey],
+            visitedCountryCodes: Set<String>
+        ) {
+            self.visitedCountryCodes = visitedCountryCodes
             applyZoom(zoomPercent)
-            updateTexture(zoomPercent: zoomPercent)
+            requestTexture(for: zoomPercent)
             rebuildJourneyMarkers(journeys)
         }
 
@@ -191,37 +208,55 @@ private struct GlobeRealityView: UIViewRepresentable {
             globe?.scale = SIMD3(repeating: scale)
         }
 
-        private func updateTexture(zoomPercent: Double) {
-            guard let globe else { return }
+        private func requestTexture(for zoomPercent: Double) {
+            let maxRank = labelRank(for: zoomPercent)
+            let language = AppCopyProvider.currentLanguageCode
+            let visited = visitedCountryCodes.sorted().joined(separator: ",")
+            let key = "\(language)-\(maxRank)-\(visited)"
 
-            let textureName = textureName(for: zoomPercent)
-            guard textureName != currentTextureName else { return }
+            guard key != requestedTextureKey else {
+                return
+            }
 
-            if let texture = try? TextureResource.load(named: textureName) {
-                var material = SimpleMaterial(
-                    color: UIColor.white,
-                    roughness: 0.86,
-                    isMetallic: false
-                )
+            requestedTextureKey = key
+            let requestID = UUID()
+            textureRequestID = requestID
+            let visitedCopy = visitedCountryCodes
+
+            Task {
+                let image = await Task.detached(priority: .userInitiated) {
+                    PoliticalGlobeRenderer.render(
+                        language: language,
+                        visitedCountryCodes: visitedCopy,
+                        maxRank: maxRank
+                    )
+                }.value
+
+                guard requestID == textureRequestID,
+                      let image,
+                      let cgImage = image.cgImage,
+                      let texture = try? await TextureResource(
+                        image: cgImage,
+                        withName: key,
+                        options: .init(semantic: nil)
+                      ) else {
+                    return
+                }
+
+                var material = UnlitMaterial()
                 material.color = .init(
                     tint: UIColor.white,
                     texture: MaterialParameters.Texture(texture)
                 )
-                globe.model?.materials = [material]
-            } else {
-                globe.model?.materials = [Self.fallbackMaterial()]
+                globe?.model?.materials = [material]
             }
-
-            currentTextureName = textureName
         }
 
-        private func textureName(for zoomPercent: Double) -> String {
+        private func labelRank(for zoomPercent: Double) -> Int {
             if zoomPercent < 75 {
-                return "earth-political-base"
+                return 0
             }
-
-            let detailLevel = zoomPercent >= 150 ? "detail" : "major"
-            return "earth-political-\(languageCode)-\(detailLevel)"
+            return zoomPercent >= 150 ? 6 : 3
         }
 
         func rebuildJourneyMarkers(_ journeys: [Journey]) {

@@ -18,7 +18,8 @@ struct OfflineJourneyStoreTests {
             endDate: Date(timeIntervalSince1970: 1_700_086_400),
             companions: ["Alex"],
             latitude: 38.7223,
-            longitude: -9.1393
+            longitude: -9.1393,
+            countryCode: "PRT"
         )
 
         let saved = try await store.add(journey)
@@ -48,6 +49,7 @@ struct OfflineJourneyStoreTests {
         journey.notes = "Updated locally."
         journey.latitude = 34.6937
         journey.longitude = 135.5023
+        journey.countryCode = "JPN"
         let updated = try await store.update(journey)
         #expect(updated == [journey])
 
@@ -67,7 +69,8 @@ struct OfflineJourneyStoreTests {
             startDate: Date(timeIntervalSince1970: 1_710_000_000),
             endDate: Date(timeIntervalSince1970: 1_710_172_800),
             latitude: 35.0116,
-            longitude: 135.7681
+            longitude: 135.7681,
+            countryCode: "JPN"
         )
 
         _ = try await sourceStore.add(journey)

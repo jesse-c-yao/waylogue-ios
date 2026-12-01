@@ -11,6 +11,7 @@ public struct Journey: Codable, Hashable, Identifiable, Sendable {
     public var coverImageData: Data?
     public var latitude: Double?
     public var longitude: Double?
+    public var countryCode: String?
     public var createdAt: Date
 
     public init(
@@ -24,6 +25,7 @@ public struct Journey: Codable, Hashable, Identifiable, Sendable {
         coverImageData: Data? = nil,
         latitude: Double? = nil,
         longitude: Double? = nil,
+        countryCode: String? = nil,
         createdAt: Date = Date()
     ) {
         self.id = id
@@ -36,6 +38,7 @@ public struct Journey: Codable, Hashable, Identifiable, Sendable {
         self.coverImageData = coverImageData
         self.latitude = latitude
         self.longitude = longitude
+        self.countryCode = countryCode
         self.createdAt = createdAt
     }
 

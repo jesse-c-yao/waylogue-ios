@@ -6,15 +6,18 @@ struct LocationPickerView: View {
 
     @Binding var latitude: Double?
     @Binding var longitude: Double?
+    @Binding var countryCode: String?
 
     @State private var position: MapCameraPosition
 
     init(
         latitude: Binding<Double?>,
-        longitude: Binding<Double?>
+        longitude: Binding<Double?>,
+        countryCode: Binding<String?>
     ) {
         _latitude = latitude
         _longitude = longitude
+        _countryCode = countryCode
 
         let region: MKCoordinateRegion
         if let latitude = latitude.wrappedValue,
@@ -63,6 +66,10 @@ struct LocationPickerView: View {
 
                         latitude = coordinate.latitude
                         longitude = coordinate.longitude
+                        countryCode = PoliticalCountryData.countryCode(
+                            latitude: coordinate.latitude,
+                            longitude: coordinate.longitude
+                        )
                         position = .region(
                             MKCoordinateRegion(
                                 center: coordinate,

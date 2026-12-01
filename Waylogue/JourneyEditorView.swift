@@ -16,6 +16,7 @@ struct JourneyEditorView: View {
     @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var latitude: Double?
     @State private var longitude: Double?
+    @State private var countryCode: String?
     @State private var isChoosingLocation = false
 
     private let existingJourney: Journey?
@@ -43,6 +44,7 @@ struct JourneyEditorView: View {
         _coverImageData = State(initialValue: journey?.coverImageData)
         _latitude = State(initialValue: journey?.latitude)
         _longitude = State(initialValue: journey?.longitude)
+        _countryCode = State(initialValue: journey?.countryCode)
     }
 
     var body: some View {
@@ -142,7 +144,8 @@ struct JourneyEditorView: View {
             .sheet(isPresented: $isChoosingLocation) {
                 LocationPickerView(
                     latitude: $latitude,
-                    longitude: $longitude
+                    longitude: $longitude,
+                    countryCode: $countryCode
                 )
             }
         }
@@ -170,6 +173,7 @@ struct JourneyEditorView: View {
             coverImageData: coverImageData,
             latitude: latitude,
             longitude: longitude,
+            countryCode: countryCode,
             createdAt: existingJourney?.createdAt ?? Date()
         )
 
