@@ -118,18 +118,21 @@ private struct GlobeRealityView: UIViewRepresentable {
     final class Coordinator: NSObject {
         var globe: Entity?
         var markerContainer: Entity?
+        private var yaw: Float = 0
+        private var pitch: Float = 0
 
         @objc
         func handlePan(_ gesture: UIPanGestureRecognizer) {
             guard let globe else { return }
             let translation = gesture.translation(in: gesture.view)
-            globe.orientation = simd_mul(
-                simd_quatf(
-                    angle: Float(translation.x) * 0.008,
-                    axis: [0, 1, 0]
-                ),
-                globe.orientation
-            )
+
+            yaw += Float(translation.x) * 0.008
+            pitch += Float(translation.y) * 0.008
+
+            let yawRotation = simd_quatf(angle: yaw, axis: [0, 1, 0])
+            let pitchRotation = simd_quatf(angle: pitch, axis: [1, 0, 0])
+            globe.orientation = simd_mul(pitchRotation, yawRotation)
+
             gesture.setTranslation(.zero, in: gesture.view)
         }
 
