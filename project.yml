@@ -9,6 +9,8 @@ options:
 packages:
   WaylogueData:
     path: Packages/WaylogueData
+  WaylogueGlobe:
+    path: Packages/WaylogueGlobe
 
 settings:
   base:
@@ -28,6 +30,8 @@ targets:
     dependencies:
       - package: WaylogueData
         product: WaylogueData
+      - package: WaylogueGlobe
+        product: WaylogueGlobe
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.waylogue.app

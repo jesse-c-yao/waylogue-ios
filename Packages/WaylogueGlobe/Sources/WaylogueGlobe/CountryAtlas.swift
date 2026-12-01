@@ -11,6 +11,15 @@ struct PoliticalCountryFeature {
     let labelRank: Int
     let polygons: [[[[Double]]]]
 
+    var globeCountry: GlobeCountry {
+        GlobeCountry(
+            id: countryCode,
+            nameEN: nameEN,
+            nameZH: nameZH,
+            continent: continent
+        )
+    }
+
     var isChina: Bool {
         countryCode == "CHN"
     }
@@ -32,30 +41,51 @@ struct PoliticalCountryFeature {
     }
 }
 
-enum PoliticalCountryData {
+public enum CountryAtlas {
     static let shared = load()
 
-    static func countryCode(
+    public static func country(
+        latitude: Double,
+        longitude: Double
+    ) -> GlobeCountry? {
+        guard let feature = feature(latitude: latitude, longitude: longitude) else {
+            return nil
+        }
+
+        if feature.isTaiwan {
+            return country(code: "CHN")
+        }
+
+        return feature.globeCountry
+    }
+
+    public static func country(code: String) -> GlobeCountry? {
+        shared.first {
+            $0.countryCode == code && !$0.isTaiwan
+        }?.globeCountry
+    }
+
+    public static func countryCode(
         latitude: Double,
         longitude: Double
     ) -> String? {
+        country(latitude: latitude, longitude: longitude)?.id
+    }
+
+    private static func feature(
+        latitude: Double,
+        longitude: Double
+    ) -> PoliticalCountryFeature? {
         let location = [longitude, latitude]
-
-        for feature in shared {
-            guard feature.polygons.contains(where: { polygon in
+        return shared.first { feature in
+            feature.polygons.contains { polygon in
                 contains(location: location, polygon: polygon)
-            }) else {
-                continue
             }
-
-            return feature.isTaiwan ? "CHN" : feature.countryCode
         }
-
-        return nil
     }
 
     private static func load() -> [PoliticalCountryFeature] {
-        guard let url = Bundle.main.url(
+        guard let url = Bundle.module.url(
             forResource: "ne_110m_admin_0_countries",
             withExtension: "geojson"
         ),

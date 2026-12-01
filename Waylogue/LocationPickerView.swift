@@ -1,5 +1,6 @@
 import MapKit
 import SwiftUI
+import WaylogueGlobe
 
 struct LocationPickerView: View {
     @Environment(\.dismiss) private var dismiss
@@ -66,7 +67,7 @@ struct LocationPickerView: View {
 
                         latitude = coordinate.latitude
                         longitude = coordinate.longitude
-                        countryCode = PoliticalCountryData.countryCode(
+                        countryCode = CountryAtlas.countryCode(
                             latitude: coordinate.latitude,
                             longitude: coordinate.longitude
                         )

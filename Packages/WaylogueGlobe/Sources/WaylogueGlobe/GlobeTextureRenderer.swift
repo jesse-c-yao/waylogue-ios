@@ -3,8 +3,8 @@ import UIKit
 enum PoliticalGlobeRenderer {
     private enum CountryFillState {
         case homeCountry
-        case visitedOtherCountry
-        case unvisitedOtherCountry
+        case highlightedOtherCountry
+        case unhighlightedOtherCountry
     }
 
     private static let width = 3_072
@@ -13,11 +13,12 @@ enum PoliticalGlobeRenderer {
 
     static func render(
         language: String,
-        visitedCountryCodes: Set<String>,
+        homeCountryCode: String,
+        highlightedCountryCodes: Set<String>,
         maxRank: Int
     ) -> UIImage? {
-        let sortedCodes = visitedCountryCodes.sorted().joined(separator: ",")
-        let cacheKey = "\(language)-\(maxRank)-\(sortedCodes)" as NSString
+        let sortedCodes = highlightedCountryCodes.sorted().joined(separator: ",")
+        let cacheKey = "\(language)-\(homeCountryCode)-\(maxRank)-\(sortedCodes)" as NSString
 
         if let cached = cache.object(forKey: cacheKey) {
             return cached
@@ -39,10 +40,11 @@ enum PoliticalGlobeRenderer {
 
             var labels: [(feature: PoliticalCountryFeature, color: UIColor)] = []
 
-            for feature in PoliticalCountryData.shared {
+            for feature in CountryAtlas.shared {
                 let state = fillState(
                     for: feature,
-                    visitedCountryCodes: visitedCountryCodes
+                    homeCountryCode: homeCountryCode,
+                    highlightedCountryCodes: highlightedCountryCodes
                 )
                 let fillColor = color(for: state, country: feature)
                 let path = countryPath(for: feature)
@@ -150,17 +152,18 @@ enum PoliticalGlobeRenderer {
 
     private static func fillState(
         for feature: PoliticalCountryFeature,
-        visitedCountryCodes: Set<String>
+        homeCountryCode: String,
+        highlightedCountryCodes: Set<String>
     ) -> CountryFillState {
-        if feature.isChina {
+        if feature.countryCode == homeCountryCode {
             return .homeCountry
         }
 
-        if visitedCountryCodes.contains(feature.countryCode) {
-            return .visitedOtherCountry
+        if highlightedCountryCodes.contains(feature.countryCode) {
+            return .highlightedOtherCountry
         }
 
-        return .unvisitedOtherCountry
+        return .unhighlightedOtherCountry
     }
 
     private static func color(
@@ -170,12 +173,12 @@ enum PoliticalGlobeRenderer {
         switch state {
         case .homeCountry:
             return AppColors.homeCountry
-        case .visitedOtherCountry:
+        case .highlightedOtherCountry:
             return brightColor(
                 base: continentColor(feature.continent),
                 key: feature.admin
             )
-        case .unvisitedOtherCountry:
+        case .unhighlightedOtherCountry:
             return dimColor(key: feature.admin)
         }
     }

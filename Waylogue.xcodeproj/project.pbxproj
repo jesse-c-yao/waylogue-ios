@@ -14,16 +14,14 @@
 		6C079E457D651F3565408AE4 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99AC9079470F7352F760DF41 /* HomeView.swift */; };
 		72E0E94B8367AE15F610F680 /* JourneyDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 098C867E319D95F606686D09 /* JourneyDetailView.swift */; };
 		7CAB00D7E81B946B4D5ACB38 /* WaylogueData in Frameworks */ = {isa = PBXBuildFile; productRef = 9389251904E35FA72DC3AF8B /* WaylogueData */; };
-		7E8011EEF540E2F5EA7C92E7 /* PoliticalCountryData.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA4348BFFCBB305C38A63BC6 /* PoliticalCountryData.swift */; };
 		87AD4F17257D086B5A0FF1D9 /* WaylogueApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09C2915200EECEFC62A4134A /* WaylogueApp.swift */; };
 		8A044063655304D6C420B0B0 /* EarthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60667D77210D416476FEADD /* EarthView.swift */; };
+		A1F47CE04BDDFC48D45D4CB8 /* WaylogueGlobe in Frameworks */ = {isa = PBXBuildFile; productRef = 2D63CE7F2AA4A0CD0735D55D /* WaylogueGlobe */; };
 		AF3E7BB77B9309E4E0A7DA08 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73C4AD808CD8F5A22DBF9857 /* RootView.swift */; };
 		B2452AC5557EE73DE2B6E46D /* en-US.json in Resources */ = {isa = PBXBuildFile; fileRef = 5D9C42F87FBA3B1CB5D19B80 /* en-US.json */; };
 		B72222834447242632ABA6B9 /* WaylogueArchiveDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74CB66082F817E44FC165083 /* WaylogueArchiveDocument.swift */; };
-		CEF02C5529907B6BF9CF8745 /* ne_110m_admin_0_countries.geojson in Resources */ = {isa = PBXBuildFile; fileRef = 4B141172123A2C97ECDAADF5 /* ne_110m_admin_0_countries.geojson */; };
 		DE13A533A7C4FFCED2EA168D /* LocationPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8630F722EB8A295648D4D8 /* LocationPickerView.swift */; };
 		F1749AEF9D590D5C76CB7502 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1E230373FEFE888E3455180 /* AppTheme.swift */; };
-		FD83E7AC30D1DA0B7C904BA8 /* PoliticalGlobeRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D7EFA03FC342AE35FDAEE29 /* PoliticalGlobeRenderer.swift */; };
 		FDCA023E073DF24BB740C261 /* JourneyEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C767C6E1018728DEE7CDAF41 /* JourneyEditorView.swift */; };
 /* End PBXBuildFile section */
 
@@ -32,8 +30,6 @@
 		09C2915200EECEFC62A4134A /* WaylogueApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaylogueApp.swift; sourceTree = "<group>"; };
 		0E8630F722EB8A295648D4D8 /* LocationPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPickerView.swift; sourceTree = "<group>"; };
 		37DA5027A1C190D1813CDDBE /* Waylogue.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Waylogue.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		4B141172123A2C97ECDAADF5 /* ne_110m_admin_0_countries.geojson */ = {isa = PBXFileReference; path = ne_110m_admin_0_countries.geojson; sourceTree = "<group>"; };
-		4D7EFA03FC342AE35FDAEE29 /* PoliticalGlobeRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoliticalGlobeRenderer.swift; sourceTree = "<group>"; };
 		5D9C42F87FBA3B1CB5D19B80 /* en-US.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "en-US.json"; sourceTree = "<group>"; };
 		73C4AD808CD8F5A22DBF9857 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		74CB66082F817E44FC165083 /* WaylogueArchiveDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaylogueArchiveDocument.swift; sourceTree = "<group>"; };
@@ -41,12 +37,12 @@
 		77047CCFDF6D15AD5C1D48DF /* zh-CN.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "zh-CN.json"; sourceTree = "<group>"; };
 		7BD00EC95F34910D7CE63CD2 /* AppCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCopy.swift; sourceTree = "<group>"; };
 		99AC9079470F7352F760DF41 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		A8A5C6EC12FA3E9C36FBC64A /* WaylogueGlobe */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WaylogueGlobe; path = Packages/WaylogueGlobe; sourceTree = SOURCE_ROOT; };
 		AA91453DF45D82A8C4B06A80 /* JourneyListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyListView.swift; sourceTree = "<group>"; };
 		C1E230373FEFE888E3455180 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		C60667D77210D416476FEADD /* EarthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthView.swift; sourceTree = "<group>"; };
 		C767C6E1018728DEE7CDAF41 /* JourneyEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyEditorView.swift; sourceTree = "<group>"; };
 		D12FFA847206CF4B48C9985A /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
-		EA4348BFFCBB305C38A63BC6 /* PoliticalCountryData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoliticalCountryData.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -55,6 +51,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7CAB00D7E81B946B4D5ACB38 /* WaylogueData in Frameworks */,
+				A1F47CE04BDDFC48D45D4CB8 /* WaylogueGlobe in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +62,7 @@
 			isa = PBXGroup;
 			children = (
 				75A8758F09F5D6290065F3DC /* WaylogueData */,
+				A8A5C6EC12FA3E9C36FBC64A /* WaylogueGlobe */,
 			);
 			path = Packages;
 			sourceTree = "<group>";
@@ -81,8 +79,6 @@
 				C767C6E1018728DEE7CDAF41 /* JourneyEditorView.swift */,
 				AA91453DF45D82A8C4B06A80 /* JourneyListView.swift */,
 				0E8630F722EB8A295648D4D8 /* LocationPickerView.swift */,
-				EA4348BFFCBB305C38A63BC6 /* PoliticalCountryData.swift */,
-				4D7EFA03FC342AE35FDAEE29 /* PoliticalGlobeRenderer.swift */,
 				73C4AD808CD8F5A22DBF9857 /* RootView.swift */,
 				09C2915200EECEFC62A4134A /* WaylogueApp.swift */,
 				74CB66082F817E44FC165083 /* WaylogueArchiveDocument.swift */,
@@ -95,7 +91,6 @@
 			isa = PBXGroup;
 			children = (
 				5D9C42F87FBA3B1CB5D19B80 /* en-US.json */,
-				4B141172123A2C97ECDAADF5 /* ne_110m_admin_0_countries.geojson */,
 				77047CCFDF6D15AD5C1D48DF /* zh-CN.json */,
 			);
 			path = Resources;
@@ -136,6 +131,7 @@
 			name = Waylogue;
 			packageProductDependencies = (
 				9389251904E35FA72DC3AF8B /* WaylogueData */,
+				2D63CE7F2AA4A0CD0735D55D /* WaylogueGlobe */,
 			);
 			productName = Waylogue;
 			productReference = 37DA5027A1C190D1813CDDBE /* Waylogue.app */;
@@ -163,6 +159,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				3FA2C07015F938325875A650 /* XCLocalSwiftPackageReference "Packages/WaylogueData" */,
+				C1BD7AEA210925B3E7C6CE8D /* XCLocalSwiftPackageReference "Packages/WaylogueGlobe" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F1B118925272FA4C5E90D024 /* Products */;
@@ -180,7 +177,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				B2452AC5557EE73DE2B6E46D /* en-US.json in Resources */,
-				CEF02C5529907B6BF9CF8745 /* ne_110m_admin_0_countries.geojson in Resources */,
 				300BE2C364594B9262B8BA8A /* zh-CN.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -201,8 +197,6 @@
 				FDCA023E073DF24BB740C261 /* JourneyEditorView.swift in Sources */,
 				503193454D352C1DAC39967F /* JourneyListView.swift in Sources */,
 				DE13A533A7C4FFCED2EA168D /* LocationPickerView.swift in Sources */,
-				7E8011EEF540E2F5EA7C92E7 /* PoliticalCountryData.swift in Sources */,
-				FD83E7AC30D1DA0B7C904BA8 /* PoliticalGlobeRenderer.swift in Sources */,
 				AF3E7BB77B9309E4E0A7DA08 /* RootView.swift in Sources */,
 				87AD4F17257D086B5A0FF1D9 /* WaylogueApp.swift in Sources */,
 				B72222834447242632ABA6B9 /* WaylogueArchiveDocument.swift in Sources */,
@@ -405,9 +399,17 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/WaylogueData;
 		};
+		C1BD7AEA210925B3E7C6CE8D /* XCLocalSwiftPackageReference "Packages/WaylogueGlobe" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/WaylogueGlobe;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		2D63CE7F2AA4A0CD0735D55D /* WaylogueGlobe */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WaylogueGlobe;
+		};
 		9389251904E35FA72DC3AF8B /* WaylogueData */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = WaylogueData;

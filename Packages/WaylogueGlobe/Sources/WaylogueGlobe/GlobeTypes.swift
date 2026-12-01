@@ -1,0 +1,43 @@
+import Foundation
+
+public struct GlobeMarker: Identifiable, Hashable, Sendable {
+    public let id: String
+    public let latitude: Double
+    public let longitude: Double
+    public let label: String
+
+    public init(
+        id: String,
+        latitude: Double,
+        longitude: Double,
+        label: String
+    ) {
+        self.id = id
+        self.latitude = latitude
+        self.longitude = longitude
+        self.label = label
+    }
+}
+
+public struct GlobeCountry: Identifiable, Hashable, Sendable {
+    public let id: String
+    public let nameEN: String
+    public let nameZH: String
+    public let continent: String
+
+    public init(
+        id: String,
+        nameEN: String,
+        nameZH: String,
+        continent: String
+    ) {
+        self.id = id
+        self.nameEN = nameEN
+        self.nameZH = nameZH
+        self.continent = continent
+    }
+
+    public func displayName(languageCode: String) -> String {
+        languageCode == "zh" ? nameZH : nameEN
+    }
+}
