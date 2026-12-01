@@ -1,15 +1,18 @@
 # Phase 4 Implementation
 
-The Earth view now uses a flat political globe texture instead of placeholder
-land markers.
+The Earth view uses a flat political globe texture instead of placeholder land
+markers.
 
 - blue oceans;
 - country polygons grouped into continent-related color families;
 - simple country borders;
-- English country names with collision suppression;
-- Taiwan is rendered as part of China and does not receive a separate country label;
+- English and Simplified Chinese country names with collision suppression;
+- Taiwan rendered as part of China without a separate country label;
 - no terrain, relief, contour, or other geographic texture;
 - Journey markers and destination labels remain on the globe.
+
+The app chooses the English or Chinese texture using the same device-language
+setting that selects app copy.
 
 The texture is generated from Natural Earth's public-domain 1:110m Admin 0
 Countries dataset.
@@ -20,7 +23,19 @@ Countries dataset.
 cd Tools/PoliticalGlobe
 swift generate_political_globe.swift \
   ne_110m_admin_0_countries.geojson \
-  ../../Waylogue/Resources/earth-political.png
+  earth-political-base.png
+
+swift add_country_labels.swift \
+  ne_110m_admin_0_countries.geojson \
+  earth-political-base.png \
+  ../../Waylogue/Resources/earth-political-en.png \
+  en
+
+swift add_country_labels.swift \
+  ne_110m_admin_0_countries.geojson \
+  earth-political-base.png \
+  ../../Waylogue/Resources/earth-political-zh.png \
+  zh
 ```
 
 ## Verification

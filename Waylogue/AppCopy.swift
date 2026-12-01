@@ -36,9 +36,11 @@ struct AppCopy {
 }
 
 enum AppCopyProvider {
+    static let currentLanguageCode =
+        Locale.preferredLanguages.first?.hasPrefix("zh") == true ? "zh" : "en"
+
     static let current: AppCopy = {
-        let preferredLanguage = Locale.current.language.languageCode?.identifier
-        let resourceName = preferredLanguage == "zh" ? "zh-CN" : "en-US"
+        let resourceName = currentLanguageCode == "zh" ? "zh-CN" : "en-US"
 
         for subdirectory in ["Content", nil] {
             guard let url = Bundle.main.url(

@@ -3,9 +3,9 @@ import CoreGraphics
 import Foundation
 import ImageIO
 
-guard CommandLine.arguments.count == 4 else {
+guard (4...5).contains(CommandLine.arguments.count) else {
     fputs(
-        "usage: add_country_labels.swift <input.geojson> <base.png> <output.png>\n",
+        "usage: add_country_labels.swift <input.geojson> <base.png> <output.png> [en|zh]\n",
         stderr
     )
     exit(2)
@@ -14,6 +14,10 @@ guard CommandLine.arguments.count == 4 else {
 let geojsonURL = URL(fileURLWithPath: CommandLine.arguments[1])
 let inputURL = URL(fileURLWithPath: CommandLine.arguments[2])
 let outputURL = URL(fileURLWithPath: CommandLine.arguments[3])
+let language = CommandLine.arguments.count == 5 ? CommandLine.arguments[4].lowercased() : "en"
+guard ["en", "zh"].contains(language) else {
+    fatalError("Unsupported label language: \(language)")
+}
 
 let geojsonData = try Data(contentsOf: geojsonURL)
 let root = try JSONSerialization.jsonObject(with: geojsonData) as! [String: Any]
@@ -50,18 +54,28 @@ struct Label {
 
 let labels = features.compactMap { feature -> Label? in
     guard let properties = feature["properties"] as? [String: Any],
-          let sourceName = properties["NAME_EN"] as? String,
+          let admin = properties["ADMIN"] as? String,
           let longitude = properties["LABEL_X"] as? Double,
           let latitude = properties["LABEL_Y"] as? Double,
           let rankNumber = properties["LABELRANK"] as? NSNumber else {
         return nil
     }
 
-    guard sourceName != "Taiwan" else {
+    guard admin != "Taiwan" else {
         return nil
     }
 
-    let name = sourceName == "People's Republic of China" ? "China" : sourceName
+    let englishName = properties["NAME_EN"] as? String ?? admin
+    let localizedName = language == "zh"
+        ? properties["NAME_ZH"] as? String ?? englishName
+        : englishName
+    let name: String
+
+    if admin == "China" {
+        name = language == "zh" ? "中国" : "China"
+    } else {
+        name = localizedName
+    }
 
     return Label(
         name: name,

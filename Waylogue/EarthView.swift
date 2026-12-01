@@ -53,7 +53,11 @@ private struct GlobeRealityView: UIViewRepresentable {
 
         let globeAnchor = AnchorEntity()
         let globeMaterial: SimpleMaterial
-        if let texture = try? TextureResource.load(named: "earth-political") {
+        if let texture = try? TextureResource.load(
+            named: AppCopyProvider.currentLanguageCode == "zh"
+                ? "earth-political-zh"
+                : "earth-political-en"
+        ) {
             var material = SimpleMaterial(
                 color: UIColor.white,
                 roughness: 0.86,
