@@ -18,9 +18,10 @@
 - Selecting a country pushes a country map onto the existing navigation stack.
 - The page uses the app's own SwiftUI Canvas vector renderer.
 - No system or third-party basemap is displayed.
-- The map opens at city scale around the selected country.
-- Zooming out switches from populated-place labels to Natural Earth Admin-1
-  province and region geometry.
+- The map opens at a calibrated 150 percent city-scale view.
+- Zoom range is 50 to 200 percent.
+- Below 100 percent the page switches to Natural Earth Admin-1 province and
+  region geometry; at 100 percent and above it shows populated places.
 - Country, province, and city datasets are bundled locally for offline
   rendering.
 - Only that country's journeys are shown as map markers.

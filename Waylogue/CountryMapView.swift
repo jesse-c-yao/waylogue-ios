@@ -145,21 +145,29 @@ private struct CountryVectorMap: View {
     let journeyMarkers: [GlobeMarker]
     let languageCode: String
 
-    @State private var zoom = 4.0
+    @State private var zoomPercent = 150.0
     @State private var offset = CGSize.zero
     @GestureState private var dragTranslation = CGSize.zero
     @GestureState private var pinchScale = 1.0
 
-    private let minimumZoom = 1.0
-    private let maximumZoom = 12.0
-    private let regionThreshold = 2.25
+    private let minimumPercent = 50.0
+    private let maximumPercent = 200.0
+    private let regionThresholdPercent = 100.0
+    private let projectionScaleAt150Percent = 4.0
 
-    private var effectiveZoom: Double {
-        min(max(zoom * pinchScale, minimumZoom), maximumZoom)
+    private var effectivePercent: Double {
+        min(
+            max(zoomPercent * pinchScale, minimumPercent),
+            maximumPercent
+        )
+    }
+
+    private var projectionZoom: Double {
+        effectivePercent / 150.0 * projectionScaleAt150Percent
     }
 
     private var isRegionMode: Bool {
-        effectiveZoom < regionThreshold
+        effectivePercent < regionThresholdPercent
     }
 
     var body: some View {
@@ -167,7 +175,7 @@ private struct CountryVectorMap: View {
             let projection = MapProjection(
                 data: data,
                 viewport: proxy.size,
-                zoom: effectiveZoom,
+                zoom: projectionZoom,
                 offset: CGSize(
                     width: offset.width + dragTranslation.width,
                     height: offset.height + dragTranslation.height
@@ -186,9 +194,13 @@ private struct CountryVectorMap: View {
                 .gesture(dragGesture)
                 .simultaneousGesture(pinchGesture)
 
-                modeBadge
-                    .padding(.top, 14)
-                    .allowsHitTesting(false)
+                VStack(spacing: 8) {
+                    modeBadge
+                        .allowsHitTesting(false)
+
+                    zoomControl
+                }
+                .padding(.top, 14)
             }
         }
         .accessibilityLabel(
@@ -211,6 +223,33 @@ private struct CountryVectorMap: View {
         .clipShape(Capsule())
     }
 
+    private var zoomControl: some View {
+        HStack(spacing: 10) {
+            Text(localized("Zoom", "缩放"))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AppTheme.secondaryText)
+
+            Slider(
+                value: $zoomPercent,
+                in: minimumPercent...maximumPercent,
+                step: 5
+            )
+            .tint(AppTheme.accent)
+            .accessibilityLabel(localized("Map zoom", "地图缩放"))
+            .accessibilityValue("\(Int(effectivePercent))%")
+
+            Text("\(Int(effectivePercent))%")
+                .font(.caption.monospacedDigit().weight(.semibold))
+                .foregroundStyle(AppTheme.primaryText)
+                .frame(width: 42, alignment: .trailing)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.ultraThinMaterial)
+        .clipShape(Capsule())
+        .padding(.horizontal, 14)
+    }
+
     private var dragGesture: some Gesture {
         DragGesture(minimumDistance: 4)
             .updating($dragTranslation) { value, state, _ in
@@ -228,9 +267,9 @@ private struct CountryVectorMap: View {
                 state = value
             }
             .onEnded { value in
-                zoom = min(
-                    max(zoom * value, minimumZoom),
-                    maximumZoom
+                zoomPercent = min(
+                    max(zoomPercent * value, minimumPercent),
+                    maximumPercent
                 )
             }
     }
