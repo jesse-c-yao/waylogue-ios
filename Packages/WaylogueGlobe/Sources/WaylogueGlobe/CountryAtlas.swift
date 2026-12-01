@@ -16,7 +16,9 @@ struct PoliticalCountryFeature {
             id: countryCode,
             nameEN: nameEN,
             nameZH: nameZH,
-            continent: continent
+            continent: continent,
+            centerLatitude: labelLatitude,
+            centerLongitude: labelLongitude
         )
     }
 

@@ -24,17 +24,23 @@ public struct GlobeCountry: Identifiable, Hashable, Sendable {
     public let nameEN: String
     public let nameZH: String
     public let continent: String
+    public let centerLatitude: Double
+    public let centerLongitude: Double
 
     public init(
         id: String,
         nameEN: String,
         nameZH: String,
-        continent: String
+        continent: String,
+        centerLatitude: Double,
+        centerLongitude: Double
     ) {
         self.id = id
         self.nameEN = nameEN
         self.nameZH = nameZH
         self.continent = continent
+        self.centerLatitude = centerLatitude
+        self.centerLongitude = centerLongitude
     }
 
     public func displayName(languageCode: String) -> String {

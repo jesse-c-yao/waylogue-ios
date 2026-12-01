@@ -18,7 +18,7 @@ The host app maps its own model into `GlobeMarker` values.
 
 ## Public surface
 
-- `WaylogueGlobeView`: interactive globe;
+- `WaylogueGlobeView`: interactive globe with country selection callback;
 - `GlobeMarker`: latitude, longitude, label, and stable identifier;
 - `GlobeCountry`: canonical country identity and localized names;
 - `CountryAtlas`: offline coordinate and country-code lookup.

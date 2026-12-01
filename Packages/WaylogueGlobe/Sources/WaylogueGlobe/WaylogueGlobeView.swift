@@ -7,19 +7,22 @@ public struct WaylogueGlobeView: View {
     private let homeCountryCode: String
     private let highlightedCountryCodes: Set<String>
     private let markers: [GlobeMarker]
+    private let onCountrySelect: (GlobeCountry) -> Void
 
     public init(
         zoomPercent: Binding<Double>,
         languageCode: String,
         homeCountryCode: String,
         highlightedCountryCodes: Set<String>,
-        markers: [GlobeMarker]
+        markers: [GlobeMarker],
+        onCountrySelect: @escaping (GlobeCountry) -> Void = { _ in }
     ) {
         _zoomPercent = zoomPercent
         self.languageCode = languageCode
         self.homeCountryCode = homeCountryCode
         self.highlightedCountryCodes = highlightedCountryCodes
         self.markers = markers
+        self.onCountrySelect = onCountrySelect
     }
 
     public var body: some View {
@@ -31,7 +34,8 @@ public struct WaylogueGlobeView: View {
                 languageCode: languageCode,
                 homeCountryCode: homeCountryCode,
                 highlightedCountryCodes: highlightedCountryCodes,
-                zoomPercent: $zoomPercent
+                zoomPercent: $zoomPercent,
+                onCountrySelect: onCountrySelect
             )
         }
     }

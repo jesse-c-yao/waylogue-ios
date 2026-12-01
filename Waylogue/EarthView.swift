@@ -7,6 +7,7 @@ struct EarthView: View {
 
     @EnvironmentObject private var model: AppModel
     @State private var zoomPercent = 100.0
+    @State private var selectedCountry: GlobeCountry?
 
     private var highlightedCountryCodes: Set<String> {
         Set(model.journeys.compactMap(\.countryCode))
@@ -35,7 +36,10 @@ struct EarthView: View {
                 languageCode: AppCopyProvider.currentLanguageCode,
                 homeCountryCode: "CHN",
                 highlightedCountryCodes: highlightedCountryCodes,
-                markers: markers
+                markers: markers,
+                onCountrySelect: { country in
+                    selectedCountry = country
+                }
             )
             .ignoresSafeArea(edges: .bottom)
 
@@ -79,5 +83,8 @@ struct EarthView: View {
             }
         }
         .background(AppTheme.background)
+        .navigationDestination(item: $selectedCountry) { country in
+            CountryMapView(country: country)
+        }
     }
 }

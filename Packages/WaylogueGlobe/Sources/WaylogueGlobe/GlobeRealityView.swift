@@ -8,12 +8,14 @@ struct GlobeRealityView: UIViewRepresentable {
     let homeCountryCode: String
     let highlightedCountryCodes: Set<String>
     @Binding var zoomPercent: Double
+    let onCountrySelect: (GlobeCountry) -> Void
 
     func makeCoordinator() -> Coordinator {
         Coordinator(
             zoomPercent: $zoomPercent,
             languageCode: languageCode,
-            homeCountryCode: homeCountryCode
+            homeCountryCode: homeCountryCode,
+            onCountrySelect: onCountrySelect
         )
     }
 
@@ -35,6 +37,9 @@ struct GlobeRealityView: UIViewRepresentable {
             materials: [Coordinator.fallbackMaterial()]
         )
         globe.name = "globe"
+        globe.components.set(
+            CollisionComponent(shapes: [.generateSphere(radius: 1)])
+        )
         globeAnchor.addChild(globe)
 
         let markerContainer = Entity()
@@ -71,6 +76,14 @@ struct GlobeRealityView: UIViewRepresentable {
         pan.maximumNumberOfTouches = 1
         arView.addGestureRecognizer(pan)
 
+        let tap = UITapGestureRecognizer(
+            target: context.coordinator,
+            action: #selector(Coordinator.handleTap(_:))
+        )
+        tap.numberOfTapsRequired = 1
+        tap.require(toFail: pan)
+        arView.addGestureRecognizer(tap)
+
         let pinch = UIPinchGestureRecognizer(
             target: context.coordinator,
             action: #selector(Coordinator.handlePinch(_:))
@@ -82,6 +95,7 @@ struct GlobeRealityView: UIViewRepresentable {
 
     func updateUIView(_ uiView: ARView, context: Context) {
         context.coordinator.zoomPercent = $zoomPercent
+        context.coordinator.onCountrySelect = onCountrySelect
         context.coordinator.update(
             zoomPercent: zoomPercent,
             markers: markers,
@@ -96,6 +110,7 @@ struct GlobeRealityView: UIViewRepresentable {
         var globe: ModelEntity?
         var markerContainer: Entity?
         var zoomPercent: Binding<Double>
+        var onCountrySelect: (GlobeCountry) -> Void
 
         private var yaw: Float = 0
         private var pitch: Float = 0
@@ -109,11 +124,13 @@ struct GlobeRealityView: UIViewRepresentable {
         init(
             zoomPercent: Binding<Double>,
             languageCode: String,
-            homeCountryCode: String
+            homeCountryCode: String,
+            onCountrySelect: @escaping (GlobeCountry) -> Void
         ) {
             self.zoomPercent = zoomPercent
             self.languageCode = languageCode
             self.homeCountryCode = homeCountryCode
+            self.onCountrySelect = onCountrySelect
         }
 
         @objc
@@ -129,6 +146,36 @@ struct GlobeRealityView: UIViewRepresentable {
             globe.orientation = simd_mul(pitchRotation, yawRotation)
 
             gesture.setTranslation(.zero, in: gesture.view)
+        }
+
+        @objc
+        func handleTap(_ gesture: UITapGestureRecognizer) {
+            guard let arView = gesture.view as? ARView,
+                  let globe,
+                  let hit = arView.hitTest(
+                      gesture.location(in: arView),
+                      query: .nearest
+                  ).first else {
+                return
+            }
+
+            let localPoint = globe.convert(position: hit.position, from: nil)
+            let direction = simd_normalize(localPoint)
+            let latitude = asin(min(max(Double(direction.y), -1), 1))
+                * 180 / Double.pi
+            let longitude = atan2(
+                Double(direction.x),
+                Double(direction.z)
+            ) * 180 / Double.pi
+
+            guard let country = CountryAtlas.country(
+                latitude: latitude,
+                longitude: longitude
+            ) else {
+                return
+            }
+
+            onCountrySelect(country)
         }
 
         @objc
