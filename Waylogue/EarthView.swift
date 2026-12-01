@@ -1,4 +1,3 @@
-import MapKit
 import RealityKit
 import SwiftUI
 import UIKit
@@ -6,60 +5,26 @@ import WaylogueData
 
 struct EarthView: View {
     @EnvironmentObject private var model: AppModel
-    @State private var mapPosition: MapCameraPosition = .region(
-        MKCoordinateRegion(
-            center: CLLocationCoordinate2D(latitude: 18, longitude: 10),
-            span: MKCoordinateSpan(latitudeDelta: 110, longitudeDelta: 220)
-        )
-    )
 
     var body: some View {
-        ZStack(alignment: .bottom) {
+        ZStack {
             GlobeRealityView(journeys: model.journeys)
                 .ignoresSafeArea(edges: .bottom)
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text("WORLD ATLAS")
-                    .font(.caption.weight(.semibold))
-                    .tracking(1.8)
-                    .foregroundStyle(AppTheme.secondaryText)
-
-                Map(position: $mapPosition) {
-                    ForEach(model.journeys) { journey in
-                        if let coordinate = coordinate(for: journey) {
-                            Marker(
-                                journey.title,
-                                coordinate: coordinate
-                            )
-                            .tint(AppTheme.accent)
-                        }
-                    }
+            if model.journeys.isEmpty {
+                VStack {
+                    Spacer()
+                    Text(AppCopyProvider.current.waylogue.home.journeyEmpty)
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 26)
                 }
-                .mapStyle(.standard(elevation: .realistic))
-                .frame(height: 155)
-                .clipShape(RoundedRectangle(cornerRadius: 18))
+                .allowsHitTesting(false)
             }
-            .padding(12)
-            .background(.ultraThinMaterial)
-            .clipShape(RoundedRectangle(cornerRadius: 24))
-            .padding(.horizontal, 16)
-            .padding(.bottom, 12)
         }
         .background(AppTheme.background)
-    }
-
-    private func coordinate(
-        for journey: WaylogueData.Journey
-    ) -> CLLocationCoordinate2D? {
-        guard let latitude = journey.latitude,
-              let longitude = journey.longitude else {
-            return nil
-        }
-
-        return CLLocationCoordinate2D(
-            latitude: latitude,
-            longitude: longitude
-        )
     }
 }
 
@@ -188,7 +153,7 @@ private struct GlobeRealityView: UIViewRepresentable {
 
             markerContainer.children.removeAll()
 
-            let material = SimpleMaterial(
+            let markerMaterial = SimpleMaterial(
                 color: UIColor(
                     red: 0.95,
                     green: 0.36,
@@ -198,6 +163,14 @@ private struct GlobeRealityView: UIViewRepresentable {
                 roughness: 0.65,
                 isMetallic: false
             )
+            let labelMaterial = UnlitMaterial(
+                color: UIColor(
+                    red: 0.96,
+                    green: 0.95,
+                    blue: 0.91,
+                    alpha: 1
+                )
+            )
 
             for journey in journeys {
                 guard let latitude = journey.latitude,
@@ -205,17 +178,37 @@ private struct GlobeRealityView: UIViewRepresentable {
                     continue
                 }
 
+                let normal = simd_normalize(
+                    GlobeRealityView.position(
+                        latitude: Float(latitude),
+                        longitude: Float(longitude),
+                        radius: 1
+                    )
+                )
+
                 let marker = ModelEntity(
                     mesh: .generateSphere(radius: 0.045),
-                    materials: [material]
+                    materials: [markerMaterial]
                 )
+                marker.position = normal * 1.04
                 marker.name = "journey-\(journey.id.uuidString)"
-                marker.position = GlobeRealityView.position(
-                    latitude: Float(latitude),
-                    longitude: Float(longitude),
-                    radius: 1.04
-                )
                 markerContainer.addChild(marker)
+
+                let label = ModelEntity(
+                    mesh: .generateText(
+                        journey.destination,
+                        extrusionDepth: 0.001,
+                        font: .systemFont(ofSize: 0.075, weight: .semibold)
+                    ),
+                    materials: [labelMaterial]
+                )
+                label.scale = SIMD3(repeating: 0.42)
+                label.position = normal * 1.14
+                label.orientation = simd_quatf(
+                    from: [0, 0, 1],
+                    to: normal
+                )
+                markerContainer.addChild(label)
             }
         }
     }
