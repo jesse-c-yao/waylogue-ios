@@ -6,7 +6,8 @@ land markers.
 - blue oceans;
 - country polygons grouped into continent-related color families;
 - simple country borders;
-- no terrain, relief, contour, labels, or geographic texture;
+- English country names with collision suppression;
+- no terrain, relief, contour, or other geographic texture;
 - Journey markers and destination labels remain on the globe.
 
 The texture is generated from Natural Earth's public-domain 1:110m Admin 0

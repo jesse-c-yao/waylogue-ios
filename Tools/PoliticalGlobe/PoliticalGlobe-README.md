@@ -16,12 +16,18 @@ The generated texture contains:
 - flat blue oceans;
 - country polygons filled with continent-related color families;
 - simple country borders;
-- no terrain, relief, labels, or geographic texture.
+- English country names with collision suppression;
+- no terrain, relief, contour, or other geographic texture.
 
 Regenerate the texture with:
 
 ```bash
 swift generate_political_globe.swift \
   ne_110m_admin_0_countries.geojson \
+  earth-political-base.png
+
+swift add_country_labels.swift \
+  ne_110m_admin_0_countries.geojson \
+  earth-political-base.png \
   ../../Waylogue/Resources/earth-political.png
 ```
