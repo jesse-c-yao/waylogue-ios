@@ -27,6 +27,7 @@
 		37DA5027A1C190D1813CDDBE /* Waylogue.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Waylogue.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5D9C42F87FBA3B1CB5D19B80 /* en-US.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "en-US.json"; sourceTree = "<group>"; };
 		73C4AD808CD8F5A22DBF9857 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		75A8758F09F5D6290065F3DC /* WaylogueData */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WaylogueData; path = Packages/WaylogueData; sourceTree = SOURCE_ROOT; };
 		77047CCFDF6D15AD5C1D48DF /* zh-CN.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "zh-CN.json"; sourceTree = "<group>"; };
 		7BD00EC95F34910D7CE63CD2 /* AppCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCopy.swift; sourceTree = "<group>"; };
 		99AC9079470F7352F760DF41 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
@@ -34,7 +35,6 @@
 		C1E230373FEFE888E3455180 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		C60667D77210D416476FEADD /* EarthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthView.swift; sourceTree = "<group>"; };
 		D12FFA847206CF4B48C9985A /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
-		DC9018AA7294FD8614806B94 /* backend */ = {isa = PBXFileReference; lastKnownFileType = folder; name = backend; path = ../backend; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -52,9 +52,9 @@
 		03EC2DD0EE5A1658BA00A1C5 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				DC9018AA7294FD8614806B94 /* backend */,
+				75A8758F09F5D6290065F3DC /* WaylogueData */,
 			);
-			name = Packages;
+			path = Packages;
 			sourceTree = "<group>";
 		};
 		6AA9DA601D27FD24089BA8CD /* Waylogue */ = {
@@ -144,7 +144,7 @@
 			mainGroup = 990BECF54C8A3E2D82149087;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				B0836E228CAB441A87795EBB /* XCLocalSwiftPackageReference "../backend" */,
+				3FA2C07015F938325875A650 /* XCLocalSwiftPackageReference "Packages/WaylogueData" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F1B118925272FA4C5E90D024 /* Products */;
@@ -377,9 +377,9 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		B0836E228CAB441A87795EBB /* XCLocalSwiftPackageReference "../backend" */ = {
+		3FA2C07015F938325875A650 /* XCLocalSwiftPackageReference "Packages/WaylogueData" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = ../backend;
+			relativePath = Packages/WaylogueData;
 		};
 /* End XCLocalSwiftPackageReference section */
 
