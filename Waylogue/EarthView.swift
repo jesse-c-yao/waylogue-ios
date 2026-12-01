@@ -35,6 +35,7 @@ struct EarthView: View {
                 zoomPercent: $zoomPercent,
                 languageCode: AppCopyProvider.currentLanguageCode,
                 homeCountryCode: "CHN",
+                initialLongitude: CountryAtlas.country(code: "CHN")?.centerLongitude ?? 0,
                 highlightedCountryCodes: highlightedCountryCodes,
                 markers: markers,
                 onCountrySelect: { country in

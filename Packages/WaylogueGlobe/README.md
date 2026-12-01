@@ -11,7 +11,8 @@ The package owns:
 - country lookup by latitude and longitude;
 - country fill states and label rendering;
 - journey-style markers supplied by the host app;
-- the bundled Natural Earth data used for offline lookup.
+- the bundled Natural Earth country, province, and city data used for offline
+  lookup and internal country maps.
 
 The package has no dependency on the Waylogue app or its Journey model.
 The host app maps its own model into `GlobeMarker` values.

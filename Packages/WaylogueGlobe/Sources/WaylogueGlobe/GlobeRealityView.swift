@@ -6,6 +6,7 @@ struct GlobeRealityView: UIViewRepresentable {
     let markers: [GlobeMarker]
     let languageCode: String
     let homeCountryCode: String
+    let initialLongitude: Double
     let highlightedCountryCodes: Set<String>
     @Binding var zoomPercent: Double
     let onCountrySelect: (GlobeCountry) -> Void
@@ -15,6 +16,7 @@ struct GlobeRealityView: UIViewRepresentable {
             zoomPercent: $zoomPercent,
             languageCode: languageCode,
             homeCountryCode: homeCountryCode,
+            initialLongitude: initialLongitude,
             onCountrySelect: onCountrySelect
         )
     }
@@ -33,7 +35,7 @@ struct GlobeRealityView: UIViewRepresentable {
 
         let globeAnchor = AnchorEntity()
         let globe = ModelEntity(
-            mesh: .generateSphere(radius: 1),
+            mesh: GlobeMesh.make(),
             materials: [Coordinator.fallbackMaterial()]
         )
         globe.name = "globe"
@@ -112,7 +114,7 @@ struct GlobeRealityView: UIViewRepresentable {
         var zoomPercent: Binding<Double>
         var onCountrySelect: (GlobeCountry) -> Void
 
-        private var yaw: Float = 0
+        private var yaw: Float
         private var pitch: Float = 0
         private var pinchStartZoom = 100.0
         private var requestedTextureKey = ""
@@ -125,11 +127,13 @@ struct GlobeRealityView: UIViewRepresentable {
             zoomPercent: Binding<Double>,
             languageCode: String,
             homeCountryCode: String,
+            initialLongitude: Double,
             onCountrySelect: @escaping (GlobeCountry) -> Void
         ) {
             self.zoomPercent = zoomPercent
             self.languageCode = languageCode
             self.homeCountryCode = homeCountryCode
+            self.yaw = -Float(initialLongitude * .pi / 180)
             self.onCountrySelect = onCountrySelect
         }
 
@@ -200,9 +204,16 @@ struct GlobeRealityView: UIViewRepresentable {
             self.languageCode = languageCode
             self.homeCountryCode = homeCountryCode
             self.highlightedCountryCodes = highlightedCountryCodes
+            applyOrientation()
             applyZoom(zoomPercent)
             requestTexture(for: zoomPercent)
             rebuildMarkers(markers)
+        }
+
+        private func applyOrientation() {
+            let yawRotation = simd_quatf(angle: yaw, axis: [0, 1, 0])
+            let pitchRotation = simd_quatf(angle: pitch, axis: [1, 0, 0])
+            globe?.orientation = simd_mul(pitchRotation, yawRotation)
         }
 
         private func applyZoom(_ percent: Double) {

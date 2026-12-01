@@ -45,6 +45,8 @@ struct PoliticalCountryFeature {
 
 public enum CountryAtlas {
     static let shared = load()
+    private static let regionsByCountry = loadMapRegions()
+    private static let citiesByCountry = loadMapCities()
 
     public static func country(
         latitude: Double,
@@ -72,6 +74,24 @@ public enum CountryAtlas {
         longitude: Double
     ) -> String? {
         country(latitude: latitude, longitude: longitude)?.id
+    }
+
+    public static func mapData(for code: String) -> CountryMapData? {
+        guard let country = country(code: code) else {
+            return nil
+        }
+
+        let countryPolygons = shared
+            .filter { $0.countryCode == code }
+            .flatMap { $0.polygons }
+            .map(globePolygon)
+
+        return CountryMapData(
+            country: country,
+            countryPolygons: countryPolygons,
+            regions: regionsByCountry[code] ?? [],
+            cities: citiesByCountry[code] ?? []
+        )
     }
 
     private static func feature(
@@ -117,7 +137,9 @@ public enum CountryAtlas {
                 admin: admin,
                 nameEN: nameEN,
                 nameZH: nameZH,
-                countryCode: admin == "Taiwan" ? "CHN" : rawCode,
+                countryCode: normalizeCountryCode(
+                    admin == "Taiwan" ? "TWN" : rawCode
+                ),
                 continent: continent,
                 labelLongitude: labelLongitude,
                 labelLatitude: labelLatitude,
@@ -126,6 +148,118 @@ public enum CountryAtlas {
             )
         }
     }
+
+
+private static func loadMapRegions() -> [String: [GlobeRegion]] {
+    guard let url = Bundle.module.url(
+        forResource: "ne_50m_admin_1_states_provinces",
+        withExtension: "geojson"
+    ),
+    let data = try? Data(contentsOf: url),
+    let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+    let features = root["features"] as? [[String: Any]] else {
+        assertionFailure("Unable to load administrative regions")
+        return [:]
+    }
+
+    var result: [String: [GlobeRegion]] = [:]
+
+    for (index, feature) in features.enumerated() {
+        guard let properties = feature["properties"] as? [String: Any],
+              let geometry = feature["geometry"] as? [String: Any],
+              let rawCode = properties["adm0_a3"] as? String,
+              let nameEN = properties["name_en"] as? String,
+              let latitude = properties["latitude"] as? Double,
+              let longitude = properties["longitude"] as? Double,
+              let polygons = polygons(from: geometry) else {
+            continue
+        }
+
+        let code = normalizeCountryCode(rawCode)
+        let nameZH = properties["name_zh"] as? String ?? nameEN
+        let regionID = properties["adm1_code"] as? String
+            ?? "\(code)-\(nameEN)-\(index)"
+        let region = GlobeRegion(
+            id: regionID,
+            nameEN: nameEN,
+            nameZH: nameZH,
+            center: GlobeCoordinate(
+                latitude: latitude,
+                longitude: longitude
+            ),
+            polygons: polygons.map(globePolygon)
+        )
+        result[code, default: []].append(region)
+    }
+
+    return result
+}
+
+private static func loadMapCities() -> [String: [GlobeCity]] {
+    guard let url = Bundle.module.url(
+        forResource: "ne_50m_populated_places",
+        withExtension: "geojson"
+    ),
+    let data = try? Data(contentsOf: url),
+    let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+    let features = root["features"] as? [[String: Any]] else {
+        assertionFailure("Unable to load populated places")
+        return [:]
+    }
+
+    var result: [String: [GlobeCity]] = [:]
+
+    for (index, feature) in features.enumerated() {
+        guard let properties = feature["properties"] as? [String: Any],
+              let rawCode = properties["ADM0_A3"] as? String,
+              let nameEN = properties["NAME_EN"] as? String,
+              let latitude = properties["LATITUDE"] as? Double,
+              let longitude = properties["LONGITUDE"] as? Double else {
+            continue
+        }
+
+        let code = normalizeCountryCode(rawCode)
+        let nameZH = properties["NAME_ZH"] as? String ?? nameEN
+        let rank = (properties["SCALERANK"] as? NSNumber)?.intValue ?? 10
+        let neID = (properties["NE_ID"] as? NSNumber)?.int64Value
+        let city = GlobeCity(
+            id: neID.map(String.init) ?? "\(code)-\(index)",
+            nameEN: nameEN,
+            nameZH: nameZH,
+            coordinate: GlobeCoordinate(
+                latitude: latitude,
+                longitude: longitude
+            ),
+            rank: rank
+        )
+        result[code, default: []].append(city)
+    }
+
+    return result
+}
+
+private static func globePolygon(
+    _ polygon: [[[Double]]]
+) -> GlobePolygon {
+    GlobePolygon(
+        rings: polygon.map { ring in
+            ring.compactMap { coordinate in
+                guard coordinate.count >= 2 else {
+                    return nil
+                }
+
+                return GlobeCoordinate(
+                    latitude: coordinate[1],
+                    longitude: coordinate[0]
+                )
+            }
+        }
+    )
+}
+
+private static func normalizeCountryCode(_ code: String) -> String {
+    code == "TWN" ? "CHN" : code
+}
 
     private static func polygons(
         from geometry: [String: Any]
