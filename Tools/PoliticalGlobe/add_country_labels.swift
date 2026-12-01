@@ -3,9 +3,9 @@ import CoreGraphics
 import Foundation
 import ImageIO
 
-guard (4...5).contains(CommandLine.arguments.count) else {
+guard (4...6).contains(CommandLine.arguments.count) else {
     fputs(
-        "usage: add_country_labels.swift <input.geojson> <base.png> <output.png> [en|zh]\n",
+        "usage: add_country_labels.swift <input.geojson> <base.png> <output.png> [en|zh] [max-rank]\n",
         stderr
     )
     exit(2)
@@ -14,7 +14,8 @@ guard (4...5).contains(CommandLine.arguments.count) else {
 let geojsonURL = URL(fileURLWithPath: CommandLine.arguments[1])
 let inputURL = URL(fileURLWithPath: CommandLine.arguments[2])
 let outputURL = URL(fileURLWithPath: CommandLine.arguments[3])
-let language = CommandLine.arguments.count == 5 ? CommandLine.arguments[4].lowercased() : "en"
+let language = CommandLine.arguments.count >= 5 ? CommandLine.arguments[4].lowercased() : "en"
+let maxRank = CommandLine.arguments.count == 6 ? Int(CommandLine.arguments[5]) ?? 6 : 6
 guard ["en", "zh"].contains(language) else {
     fatalError("Unsupported label language: \(language)")
 }
@@ -83,7 +84,7 @@ let labels = features.compactMap { feature -> Label? in
         latitude: latitude,
         rank: rankNumber.intValue
     )
-}.sorted {
+}.filter { $0.rank <= maxRank }.sorted {
     if $0.rank == $1.rank {
         return $0.name < $1.name
     }

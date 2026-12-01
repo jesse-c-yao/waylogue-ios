@@ -10,7 +10,8 @@
     "home": {
       "earth": "Earth",
       "journey": "Journey",
-      "journey-empty": "Your journeys will gather here."
+      "journey-empty": "Your journeys will gather here.",
+      "zoom": "Size"
     }
   }
 }

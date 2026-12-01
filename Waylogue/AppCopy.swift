@@ -15,11 +15,13 @@ struct AppCopy {
             let earth: String
             let journey: String
             let journeyEmpty: String
+            let zoom: String
 
             enum CodingKeys: String, CodingKey {
                 case earth
                 case journey
                 case journeyEmpty = "journey-empty"
+                case zoom
             }
         }
 
@@ -67,7 +69,8 @@ enum AppCopyProvider {
                 home: .init(
                     earth: "Earth",
                     journey: "Journey",
-                    journeyEmpty: "Your journeys will gather here."
+                    journeyEmpty: "Your journeys will gather here.",
+                    zoom: "Size"
                 )
             )
         )

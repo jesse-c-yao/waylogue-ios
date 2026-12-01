@@ -4,17 +4,49 @@ import UIKit
 import WaylogueData
 
 struct EarthView: View {
+    private let copy = AppCopyProvider.current.waylogue
+
     @EnvironmentObject private var model: AppModel
+    @State private var zoomPercent = 100.0
 
     var body: some View {
-        ZStack {
-            GlobeRealityView(journeys: model.journeys)
-                .ignoresSafeArea(edges: .bottom)
+        ZStack(alignment: .top) {
+            GlobeRealityView(
+                journeys: model.journeys,
+                zoomPercent: $zoomPercent
+            )
+            .ignoresSafeArea(edges: .bottom)
+
+            HStack(spacing: 12) {
+                Text(copy.home.zoom)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(AppTheme.secondaryText)
+
+                Slider(
+                    value: $zoomPercent,
+                    in: 50...200,
+                    step: 5
+                )
+                .tint(AppTheme.accent)
+                .accessibilityLabel(copy.home.zoom)
+                .accessibilityValue("\(Int(zoomPercent))%")
+
+                Text("\(Int(zoomPercent))%")
+                    .font(.caption.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(AppTheme.primaryText)
+                    .frame(width: 46, alignment: .trailing)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9)
+            .background(.ultraThinMaterial)
+            .clipShape(Capsule())
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
 
             if model.journeys.isEmpty {
                 VStack {
                     Spacer()
-                    Text(AppCopyProvider.current.waylogue.home.journeyEmpty)
+                    Text(copy.home.journeyEmpty)
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                         .multilineTextAlignment(.center)
@@ -30,9 +62,10 @@ struct EarthView: View {
 
 private struct GlobeRealityView: UIViewRepresentable {
     let journeys: [Journey]
+    @Binding var zoomPercent: Double
 
     func makeCoordinator() -> Coordinator {
-        Coordinator()
+        Coordinator(zoomPercent: $zoomPercent)
     }
 
     func makeUIView(context: Context) -> ARView {
@@ -52,35 +85,9 @@ private struct GlobeRealityView: UIViewRepresentable {
         )
 
         let globeAnchor = AnchorEntity()
-        let globeMaterial: SimpleMaterial
-        if let texture = try? TextureResource.load(
-            named: AppCopyProvider.currentLanguageCode == "zh"
-                ? "earth-political-zh"
-                : "earth-political-en"
-        ) {
-            var material = SimpleMaterial(
-                color: UIColor.white,
-                roughness: 0.86,
-                isMetallic: false
-            )
-            material.color = .init(tint: UIColor.white, texture: MaterialParameters.Texture(texture))
-            globeMaterial = material
-        } else {
-            globeMaterial = SimpleMaterial(
-                color: UIColor(
-                    red: 0.06,
-                    green: 0.23,
-                    blue: 0.35,
-                    alpha: 1
-                ),
-                roughness: 0.86,
-                isMetallic: false
-            )
-        }
-
         let globe = ModelEntity(
             mesh: .generateSphere(radius: 1),
-            materials: [globeMaterial]
+            materials: [Coordinator.fallbackMaterial()]
         )
         globe.name = "globe"
         globeAnchor.addChild(globe)
@@ -92,7 +99,7 @@ private struct GlobeRealityView: UIViewRepresentable {
         arView.scene.addAnchor(globeAnchor)
         context.coordinator.globe = globe
         context.coordinator.markerContainer = markerContainer
-        context.coordinator.rebuildJourneyMarkers(journeys)
+        context.coordinator.update(zoomPercent: zoomPercent, journeys: journeys)
 
         let camera = PerspectiveCamera()
         camera.camera.fieldOfViewInDegrees = 48
@@ -110,20 +117,40 @@ private struct GlobeRealityView: UIViewRepresentable {
             target: context.coordinator,
             action: #selector(Coordinator.handlePan(_:))
         )
+        pan.maximumNumberOfTouches = 1
         arView.addGestureRecognizer(pan)
+
+        let pinch = UIPinchGestureRecognizer(
+            target: context.coordinator,
+            action: #selector(Coordinator.handlePinch(_:))
+        )
+        arView.addGestureRecognizer(pinch)
 
         return arView
     }
 
     func updateUIView(_ uiView: ARView, context: Context) {
-        context.coordinator.rebuildJourneyMarkers(journeys)
+        context.coordinator.zoomPercent = $zoomPercent
+        context.coordinator.update(
+            zoomPercent: zoomPercent,
+            journeys: journeys
+        )
     }
 
     final class Coordinator: NSObject {
-        var globe: Entity?
+        var globe: ModelEntity?
         var markerContainer: Entity?
+        var zoomPercent: Binding<Double>
+
         private var yaw: Float = 0
         private var pitch: Float = 0
+        private var pinchStartZoom = 100.0
+        private var currentTextureName = ""
+        private let languageCode = AppCopyProvider.currentLanguageCode
+
+        init(zoomPercent: Binding<Double>) {
+            self.zoomPercent = zoomPercent
+        }
 
         @objc
         func handlePan(_ gesture: UIPanGestureRecognizer) {
@@ -138,6 +165,63 @@ private struct GlobeRealityView: UIViewRepresentable {
             globe.orientation = simd_mul(pitchRotation, yawRotation)
 
             gesture.setTranslation(.zero, in: gesture.view)
+        }
+
+        @objc
+        func handlePinch(_ gesture: UIPinchGestureRecognizer) {
+            if gesture.state == .began {
+                pinchStartZoom = zoomPercent.wrappedValue
+            }
+
+            let proposedZoom = pinchStartZoom * Double(gesture.scale)
+            let clampedZoom = min(max(proposedZoom, 50), 200)
+            zoomPercent.wrappedValue = clampedZoom
+            applyZoom(clampedZoom)
+            updateTexture(zoomPercent: clampedZoom)
+        }
+
+        func update(zoomPercent: Double, journeys: [Journey]) {
+            applyZoom(zoomPercent)
+            updateTexture(zoomPercent: zoomPercent)
+            rebuildJourneyMarkers(journeys)
+        }
+
+        private func applyZoom(_ percent: Double) {
+            let scale = Float(percent / 100)
+            globe?.scale = SIMD3(repeating: scale)
+        }
+
+        private func updateTexture(zoomPercent: Double) {
+            guard let globe else { return }
+
+            let textureName = textureName(for: zoomPercent)
+            guard textureName != currentTextureName else { return }
+
+            if let texture = try? TextureResource.load(named: textureName) {
+                var material = SimpleMaterial(
+                    color: UIColor.white,
+                    roughness: 0.86,
+                    isMetallic: false
+                )
+                material.color = .init(
+                    tint: UIColor.white,
+                    texture: MaterialParameters.Texture(texture)
+                )
+                globe.model?.materials = [material]
+            } else {
+                globe.model?.materials = [Self.fallbackMaterial()]
+            }
+
+            currentTextureName = textureName
+        }
+
+        private func textureName(for zoomPercent: Double) -> String {
+            if zoomPercent < 75 {
+                return "earth-political-base"
+            }
+
+            let detailLevel = zoomPercent >= 150 ? "detail" : "major"
+            return "earth-political-\(languageCode)-\(detailLevel)"
         }
 
         func rebuildJourneyMarkers(_ journeys: [Journey]) {
@@ -204,6 +288,19 @@ private struct GlobeRealityView: UIViewRepresentable {
                 )
                 markerContainer.addChild(label)
             }
+        }
+
+        static func fallbackMaterial() -> SimpleMaterial {
+            SimpleMaterial(
+                color: UIColor(
+                    red: 0.06,
+                    green: 0.23,
+                    blue: 0.35,
+                    alpha: 1
+                ),
+                roughness: 0.86,
+                isMetallic: false
+            )
         }
     }
 

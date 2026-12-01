@@ -7,21 +7,24 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01E4583794A3A41035132D85 /* earth-political-zh-detail.png in Resources */ = {isa = PBXBuildFile; fileRef = 2966E4E9DE488DEBFC4BC9F0 /* earth-political-zh-detail.png */; };
+		0994E8473EAF0DBCE81291CF /* earth-political-en-major.png in Resources */ = {isa = PBXBuildFile; fileRef = 86C525A70ACB1632E9037877 /* earth-political-en-major.png */; };
 		15E2917E3467DDF5716F94C4 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D12FFA847206CF4B48C9985A /* AppModel.swift */; };
+		1F985C0E5704DB6405675C4E /* earth-political-zh-major.png in Resources */ = {isa = PBXBuildFile; fileRef = 780B095FA98174F53BB8534F /* earth-political-zh-major.png */; };
 		210C53B0443DDE37F1293450 /* AppCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BD00EC95F34910D7CE63CD2 /* AppCopy.swift */; };
 		300BE2C364594B9262B8BA8A /* zh-CN.json in Resources */ = {isa = PBXBuildFile; fileRef = 77047CCFDF6D15AD5C1D48DF /* zh-CN.json */; };
 		503193454D352C1DAC39967F /* JourneyListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA91453DF45D82A8C4B06A80 /* JourneyListView.swift */; };
+		5FBCFA20E78696C5C3436291 /* earth-political-en-detail.png in Resources */ = {isa = PBXBuildFile; fileRef = C31D4FB86796A367529452FD /* earth-political-en-detail.png */; };
 		6C079E457D651F3565408AE4 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99AC9079470F7352F760DF41 /* HomeView.swift */; };
 		72E0E94B8367AE15F610F680 /* JourneyDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 098C867E319D95F606686D09 /* JourneyDetailView.swift */; };
 		7CAB00D7E81B946B4D5ACB38 /* WaylogueData in Frameworks */ = {isa = PBXBuildFile; productRef = 9389251904E35FA72DC3AF8B /* WaylogueData */; };
 		87AD4F17257D086B5A0FF1D9 /* WaylogueApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09C2915200EECEFC62A4134A /* WaylogueApp.swift */; };
 		8A044063655304D6C420B0B0 /* EarthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60667D77210D416476FEADD /* EarthView.swift */; };
+		94F2474C37560490201626DC /* earth-political-base.png in Resources */ = {isa = PBXBuildFile; fileRef = CAADA0E36EBA2096C7B7CBC6 /* earth-political-base.png */; };
 		AF3E7BB77B9309E4E0A7DA08 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73C4AD808CD8F5A22DBF9857 /* RootView.swift */; };
 		B2452AC5557EE73DE2B6E46D /* en-US.json in Resources */ = {isa = PBXBuildFile; fileRef = 5D9C42F87FBA3B1CB5D19B80 /* en-US.json */; };
 		B72222834447242632ABA6B9 /* WaylogueArchiveDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74CB66082F817E44FC165083 /* WaylogueArchiveDocument.swift */; };
-		DC13A7ACDF80BEF341AE4A70 /* earth-political-en.png in Resources */ = {isa = PBXBuildFile; fileRef = 90068CDD1B28157A04D91440 /* earth-political-en.png */; };
 		DE13A533A7C4FFCED2EA168D /* LocationPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8630F722EB8A295648D4D8 /* LocationPickerView.swift */; };
-		EBFB2E8A7A0A40A10EEB223B /* earth-political-zh.png in Resources */ = {isa = PBXBuildFile; fileRef = F83C6D05CD94A32B9CC919DC /* earth-political-zh.png */; };
 		F1749AEF9D590D5C76CB7502 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1E230373FEFE888E3455180 /* AppTheme.swift */; };
 		FDCA023E073DF24BB740C261 /* JourneyEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C767C6E1018728DEE7CDAF41 /* JourneyEditorView.swift */; };
 /* End PBXBuildFile section */
@@ -30,21 +33,24 @@
 		098C867E319D95F606686D09 /* JourneyDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyDetailView.swift; sourceTree = "<group>"; };
 		09C2915200EECEFC62A4134A /* WaylogueApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaylogueApp.swift; sourceTree = "<group>"; };
 		0E8630F722EB8A295648D4D8 /* LocationPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPickerView.swift; sourceTree = "<group>"; };
+		2966E4E9DE488DEBFC4BC9F0 /* earth-political-zh-detail.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "earth-political-zh-detail.png"; sourceTree = "<group>"; };
 		37DA5027A1C190D1813CDDBE /* Waylogue.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Waylogue.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5D9C42F87FBA3B1CB5D19B80 /* en-US.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "en-US.json"; sourceTree = "<group>"; };
 		73C4AD808CD8F5A22DBF9857 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		74CB66082F817E44FC165083 /* WaylogueArchiveDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaylogueArchiveDocument.swift; sourceTree = "<group>"; };
 		75A8758F09F5D6290065F3DC /* WaylogueData */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WaylogueData; path = Packages/WaylogueData; sourceTree = SOURCE_ROOT; };
 		77047CCFDF6D15AD5C1D48DF /* zh-CN.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "zh-CN.json"; sourceTree = "<group>"; };
+		780B095FA98174F53BB8534F /* earth-political-zh-major.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "earth-political-zh-major.png"; sourceTree = "<group>"; };
 		7BD00EC95F34910D7CE63CD2 /* AppCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCopy.swift; sourceTree = "<group>"; };
-		90068CDD1B28157A04D91440 /* earth-political-en.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "earth-political-en.png"; sourceTree = "<group>"; };
+		86C525A70ACB1632E9037877 /* earth-political-en-major.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "earth-political-en-major.png"; sourceTree = "<group>"; };
 		99AC9079470F7352F760DF41 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		AA91453DF45D82A8C4B06A80 /* JourneyListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyListView.swift; sourceTree = "<group>"; };
 		C1E230373FEFE888E3455180 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		C31D4FB86796A367529452FD /* earth-political-en-detail.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "earth-political-en-detail.png"; sourceTree = "<group>"; };
 		C60667D77210D416476FEADD /* EarthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthView.swift; sourceTree = "<group>"; };
 		C767C6E1018728DEE7CDAF41 /* JourneyEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyEditorView.swift; sourceTree = "<group>"; };
+		CAADA0E36EBA2096C7B7CBC6 /* earth-political-base.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "earth-political-base.png"; sourceTree = "<group>"; };
 		D12FFA847206CF4B48C9985A /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
-		F83C6D05CD94A32B9CC919DC /* earth-political-zh.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "earth-political-zh.png"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -90,8 +96,11 @@
 		6CB5D2D21E1F26AE0D7CBAED /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				90068CDD1B28157A04D91440 /* earth-political-en.png */,
-				F83C6D05CD94A32B9CC919DC /* earth-political-zh.png */,
+				CAADA0E36EBA2096C7B7CBC6 /* earth-political-base.png */,
+				C31D4FB86796A367529452FD /* earth-political-en-detail.png */,
+				86C525A70ACB1632E9037877 /* earth-political-en-major.png */,
+				2966E4E9DE488DEBFC4BC9F0 /* earth-political-zh-detail.png */,
+				780B095FA98174F53BB8534F /* earth-political-zh-major.png */,
 				5D9C42F87FBA3B1CB5D19B80 /* en-US.json */,
 				77047CCFDF6D15AD5C1D48DF /* zh-CN.json */,
 			);
@@ -176,8 +185,11 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DC13A7ACDF80BEF341AE4A70 /* earth-political-en.png in Resources */,
-				EBFB2E8A7A0A40A10EEB223B /* earth-political-zh.png in Resources */,
+				94F2474C37560490201626DC /* earth-political-base.png in Resources */,
+				5FBCFA20E78696C5C3436291 /* earth-political-en-detail.png in Resources */,
+				0994E8473EAF0DBCE81291CF /* earth-political-en-major.png in Resources */,
+				01E4583794A3A41035132D85 /* earth-political-zh-detail.png in Resources */,
+				1F985C0E5704DB6405675C4E /* earth-political-zh-major.png in Resources */,
 				B2452AC5557EE73DE2B6E46D /* en-US.json in Resources */,
 				300BE2C364594B9262B8BA8A /* zh-CN.json in Resources */,
 			);
