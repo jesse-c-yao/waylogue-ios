@@ -24,8 +24,9 @@ country label.
   rather than being washed out by scene lighting.
 - Label color follows the WCAG relative-luminance contrast calculation for its
   country fill.
-- Labels use an opposite-tone halo so names remain legible across borders and
-  nearby map regions.
+- Country labels use a restrained map-ink treatment with no outline or plate.
+- English labels use uppercase tracking; Chinese labels retain their normal form.
+- Light labels receive a subtle shadow; dark labels remain clean on lighter fills.
 - Country labels still follow the existing zoom tiers.
 
 ## Platform

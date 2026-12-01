@@ -37,7 +37,7 @@ enum PoliticalGlobeRenderer {
             graphics.setFillColor(AppColors.ocean.cgColor)
             graphics.fill(CGRect(x: 0, y: 0, width: width, height: height))
 
-            var labels: [(feature: PoliticalCountryFeature, rect: CGRect, color: UIColor)] = []
+            var labels: [(feature: PoliticalCountryFeature, color: UIColor)] = []
 
             for feature in PoliticalCountryData.shared {
                 let state = fillState(
@@ -58,26 +58,15 @@ enum PoliticalGlobeRenderer {
                 path.lineWidth = 1.1
                 path.stroke()
 
-                guard let name = feature.displayName(language: language),
+                guard feature.displayName(language: language) != nil,
                       feature.labelRank <= maxRank else {
                     continue
                 }
 
-                labels.append(
-                    (
-                        feature: feature,
-                        rect: .zero,
-                        color: fillColor
-                    )
-                )
-                _ = name
+                labels.append((feature: feature, color: fillColor))
             }
 
-            drawLabels(
-                labels: labels,
-                language: language,
-                graphics: graphics
-            )
+            drawLabels(labels: labels, language: language)
         }
 
         cache.setObject(image, forKey: cacheKey)
@@ -85,9 +74,8 @@ enum PoliticalGlobeRenderer {
     }
 
     private static func drawLabels(
-        labels: [(feature: PoliticalCountryFeature, rect: CGRect, color: UIColor)],
-        language: String,
-        graphics: CGContext
+        labels: [(feature: PoliticalCountryFeature, color: UIColor)],
+        language: String
     ) {
         var occupied: [CGRect] = []
 
@@ -96,18 +84,31 @@ enum PoliticalGlobeRenderer {
                 continue
             }
 
-            let fontSize = max(CGFloat(18), CGFloat(40 - item.feature.labelRank * 3))
+            let displayText = language == "zh" ? text : text.uppercased()
+            let fontSize = max(
+                CGFloat(18),
+                CGFloat(36.0 - Double(item.feature.labelRank) * 2.5)
+            )
             let textColor = contrastTextColor(for: item.color)
-            let haloColor: UIColor = textColor == AppColors.lightText
-                ? AppColors.darkHalo
-                : AppColors.lightHalo
-            let attributes: [NSAttributedString.Key: Any] = [
-                .font: UIFont.systemFont(ofSize: fontSize, weight: .semibold),
+            let font = UIFont.systemFont(ofSize: fontSize, weight: .medium)
+            var attributes: [NSAttributedString.Key: Any] = [
+                .font: font,
                 .foregroundColor: textColor,
-                .strokeColor: haloColor,
-                .strokeWidth: -4.8
+                .kern: language == "zh" ? 0.4 : 1.1
             ]
-            let attributed = NSAttributedString(string: text, attributes: attributes)
+
+            if textColor == AppColors.lightText {
+                let shadow = NSShadow()
+                shadow.shadowColor = UIColor.black.withAlphaComponent(0.48)
+                shadow.shadowBlurRadius = 2.2
+                shadow.shadowOffset = CGSize(width: 0, height: 1)
+                attributes[.shadow] = shadow
+            }
+
+            let attributed = NSAttributedString(
+                string: displayText,
+                attributes: attributes
+            )
             let textSize = attributed.size()
             let center = mapPoint(
                 longitude: item.feature.labelLongitude,
@@ -118,7 +119,7 @@ enum PoliticalGlobeRenderer {
                 y: center.y - textSize.height / 2,
                 width: textSize.width,
                 height: textSize.height
-            ).insetBy(dx: -5, dy: -3)
+            ).insetBy(dx: -3, dy: -2)
 
             let wrapped = [
                 rect,
@@ -328,18 +329,6 @@ enum PoliticalGlobeRenderer {
             green: 0.96,
             blue: 0.91,
             alpha: 1
-        )
-        static let darkHalo = UIColor(
-            red: 0.01,
-            green: 0.03,
-            blue: 0.05,
-            alpha: 0.95
-        )
-        static let lightHalo = UIColor(
-            red: 0.98,
-            green: 0.96,
-            blue: 0.90,
-            alpha: 0.92
         )
     }
 }
