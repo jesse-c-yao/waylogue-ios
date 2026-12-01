@@ -47,6 +47,7 @@ public enum CountryAtlas {
     static let shared = load()
     private static let regionsByCountry = loadMapRegions()
     private static let citiesByCountry = loadMapCities()
+    private static let urbanAreasByCountry = loadUrbanAreas()
 
     public static func country(
         latitude: Double,
@@ -90,7 +91,8 @@ public enum CountryAtlas {
             country: country,
             countryPolygons: countryPolygons,
             regions: regionsByCountry[code] ?? [],
-            cities: citiesByCountry[code] ?? []
+            cities: citiesByCountry[code] ?? [],
+            urbanAreas: urbanAreasByCountry[code] ?? []
         )
     }
 
@@ -260,6 +262,81 @@ private static func globePolygon(
 private static func normalizeCountryCode(_ code: String) -> String {
     code == "TWN" ? "CHN" : code
 }
+
+
+    private static func loadUrbanAreas() -> [String: [GlobeUrbanArea]] {
+        guard let url = Bundle.module.url(
+            forResource: "ne_50m_urban_areas",
+            withExtension: "geojson"
+        ),
+        let data = try? Data(contentsOf: url),
+        let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+        let features = root["features"] as? [[String: Any]] else {
+            assertionFailure("Unable to load urban areas")
+            return [:]
+        }
+
+        var result: [String: [GlobeUrbanArea]] = [:]
+
+        for (index, feature) in features.enumerated() {
+            guard let geometry = feature["geometry"] as? [String: Any],
+                  let polygons = polygons(from: geometry) else {
+                continue
+            }
+
+            let coordinates = polygons
+                .flatMap { $0 }
+                .flatMap { $0 }
+            guard let minimumLatitude = coordinates.map({ $0[1] }).min(),
+                  let maximumLatitude = coordinates.map({ $0[1] }).max(),
+                  let minimumLongitude = coordinates.map({ $0[0] }).min(),
+                  let maximumLongitude = coordinates.map({ $0[0] }).max() else {
+                continue
+            }
+
+            let center = GlobeCoordinate(
+                latitude: (minimumLatitude + maximumLatitude) / 2,
+                longitude: (minimumLongitude + maximumLongitude) / 2
+            )
+            guard let country = country(
+                latitude: center.latitude,
+                longitude: center.longitude
+            ) else {
+                continue
+            }
+
+            let city: GlobeCity?
+            if let cities = citiesByCountry[country.id] {
+                city = cities.min { first, second in
+                    let firstLatitudeDelta = first.coordinate.latitude
+                        - center.latitude
+                    let firstLongitudeDelta = first.coordinate.longitude
+                        - center.longitude
+                    let secondLatitudeDelta = second.coordinate.latitude
+                        - center.latitude
+                    let secondLongitudeDelta = second.coordinate.longitude
+                        - center.longitude
+
+                    return firstLatitudeDelta * firstLatitudeDelta
+                        + firstLongitudeDelta * firstLongitudeDelta
+                        < secondLatitudeDelta * secondLatitudeDelta
+                        + secondLongitudeDelta * secondLongitudeDelta
+                }
+            } else {
+                city = nil
+            }
+
+            let urbanArea = GlobeUrbanArea(
+                id: "urban-\(country.id)-\(index)",
+                cityID: city?.id,
+                center: center,
+                polygons: polygons.map(globePolygon)
+            )
+            result[country.id, default: []].append(urbanArea)
+        }
+
+        return result
+    }
 
     private static func polygons(
         from geometry: [String: Any]

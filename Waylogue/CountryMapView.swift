@@ -40,6 +40,9 @@ struct CountryMapView: View {
                 CountryVectorMap(
                     data: mapData,
                     journeyMarkers: journeyMarkers,
+                    visitedRegionIDs: visitedRegionIDs(in: mapData),
+                    visitedCityIDs: visitedCityIDs(in: mapData),
+                    homeCityID: homeCityID(in: mapData),
                     languageCode: languageCode
                 )
             } else {
@@ -120,6 +123,49 @@ struct CountryMapView: View {
         .padding(.bottom, 12)
     }
 
+    private func visitedRegionIDs(
+        in mapData: CountryMapData
+    ) -> Set<String> {
+        Set(journeyCoordinates.compactMap { coordinate in
+            mapData.region(containing: coordinate)?.id
+        })
+    }
+
+    private func visitedCityIDs(
+        in mapData: CountryMapData
+    ) -> Set<String> {
+        Set(journeyCoordinates.compactMap { coordinate in
+            mapData.nearestCity(
+                to: coordinate,
+                maximumDistance: 0.5
+            )?.id
+        })
+    }
+
+    private func homeCityID(in mapData: CountryMapData) -> String? {
+        guard country.id == "CHN" else {
+            return nil
+        }
+
+        return mapData.cities.first {
+            $0.nameEN == "Shanghai" || $0.nameZH == "上海"
+        }?.id
+    }
+
+    private var journeyCoordinates: [GlobeCoordinate] {
+        journeys.compactMap { journey in
+            guard let latitude = journey.latitude,
+                  let longitude = journey.longitude else {
+                return nil
+            }
+
+            return GlobeCoordinate(
+                latitude: latitude,
+                longitude: longitude
+            )
+        }
+    }
+
     private var countryStatus: String {
         if country.id == "CHN" {
             return localized("Home country", "家乡")
@@ -143,6 +189,9 @@ struct CountryMapView: View {
 private struct CountryVectorMap: View {
     let data: CountryMapData
     let journeyMarkers: [GlobeMarker]
+    let visitedRegionIDs: Set<String>
+    let visitedCityIDs: Set<String>
+    let homeCityID: String?
     let languageCode: String
 
     @State private var zoomPercent = 150.0
@@ -199,6 +248,9 @@ private struct CountryVectorMap: View {
                         .allowsHitTesting(false)
 
                     zoomControl
+
+                    statusLegend
+                        .allowsHitTesting(false)
                 }
                 .padding(.top, 14)
             }
@@ -248,6 +300,38 @@ private struct CountryVectorMap: View {
         .background(.ultraThinMaterial)
         .clipShape(Capsule())
         .padding(.horizontal, 14)
+    }
+
+    private var statusLegend: some View {
+        HStack(spacing: 12) {
+            legendItem(
+                color: Color(red: 0.98, green: 0.68, blue: 0.16),
+                text: localized("Home city", "家乡城市")
+            )
+            legendItem(
+                color: Color(red: 0.26, green: 0.86, blue: 0.64),
+                text: localized("Visited", "去过")
+            )
+            legendItem(
+                color: Color(red: 0.28, green: 0.39, blue: 0.43),
+                text: localized("Not visited", "未去过")
+            )
+        }
+        .font(.caption2.weight(.medium))
+        .foregroundStyle(AppTheme.secondaryText)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background(.ultraThinMaterial)
+        .clipShape(Capsule())
+    }
+
+    private func legendItem(color: Color, text: String) -> some View {
+        HStack(spacing: 4) {
+            Circle()
+                .fill(color)
+                .frame(width: 7, height: 7)
+            Text(text)
+        }
     }
 
     private var dragGesture: some Gesture {
@@ -315,6 +399,8 @@ private struct CountryVectorMap: View {
         }
 
         for (index, region) in data.regions.enumerated() {
+            let isVisited = visitedRegionIDs.contains(region.id)
+
             for polygon in region.polygons {
                 let path = projectedPath(
                     for: polygon,
@@ -322,15 +408,48 @@ private struct CountryVectorMap: View {
                 )
                 context.fill(
                     path,
-                    with: .color(regionColor(index: index)),
+                    with: .color(
+                        regionColor(index: index, isVisited: isVisited)
+                    ),
                     style: FillStyle(eoFill: true)
                 )
                 context.stroke(
                     path,
                     with: .color(
-                        Color.white.opacity(isRegionMode ? 0.34 : 0.16)
+                        Color.white.opacity(
+                            isVisited
+                                ? (isRegionMode ? 0.68 : 0.34)
+                                : (isRegionMode ? 0.20 : 0.10)
+                        )
                     ),
-                    lineWidth: isRegionMode ? 0.9 : 0.55
+                    lineWidth: isVisited ? 1.05 : 0.6
+                )
+            }
+        }
+
+        for urbanArea in data.urbanAreas {
+            let state = cityState(for: urbanArea.cityID)
+
+            for polygon in urbanArea.polygons {
+                let path = projectedPath(
+                    for: polygon,
+                    projection: projection
+                )
+                context.fill(
+                    path,
+                    with: .color(
+                        cityFillColor(state)
+                            .opacity(isRegionMode ? 0.20 : 0.62)
+                    ),
+                    style: FillStyle(eoFill: true)
+                )
+                context.stroke(
+                    path,
+                    with: .color(
+                        cityStrokeColor(state)
+                            .opacity(isRegionMode ? 0.26 : 0.88)
+                    ),
+                    lineWidth: state == .home ? 1.35 : 0.8
                 )
             }
         }
@@ -351,7 +470,9 @@ private struct CountryVectorMap: View {
                 drawLabel(
                     name,
                     at: point,
-                    color: AppTheme.primaryText.opacity(0.92),
+                    color: visitedRegionIDs.contains(region.id)
+                        ? AppTheme.primaryText.opacity(0.96)
+                        : AppTheme.secondaryText.opacity(0.55),
                     context: &context,
                     occupied: &occupied
                 )
@@ -368,15 +489,17 @@ private struct CountryVectorMap: View {
                     continue
                 }
 
+                let state = cityState(for: city.id)
+                let radius = state == .home ? 4.2 : 2.2
                 let dot = CGRect(
-                    x: point.x - 2.2,
-                    y: point.y - 2.2,
-                    width: 4.4,
-                    height: 4.4
+                    x: point.x - radius,
+                    y: point.y - radius,
+                    width: radius * 2,
+                    height: radius * 2
                 )
                 context.fill(
                     Path(ellipseIn: dot),
-                    with: .color(AppTheme.accent)
+                    with: .color(cityFillColor(state))
                 )
 
                 let name = languageCode == "zh"
@@ -384,8 +507,8 @@ private struct CountryVectorMap: View {
                     : city.nameEN.uppercased()
                 drawLabel(
                     name,
-                    at: CGPoint(x: point.x, y: point.y - 12),
-                    color: AppTheme.primaryText.opacity(0.88),
+                    at: CGPoint(x: point.x, y: point.y - 13),
+                    color: cityLabelColor(state),
                     context: &context,
                     occupied: &occupied
                 )
@@ -491,15 +614,69 @@ private struct CountryVectorMap: View {
         occupied.append(background)
     }
 
-    private func regionColor(index: Int) -> Color {
+    private enum PlaceState {
+        case home
+        case visited
+        case unvisited
+    }
+
+    private func cityState(for cityID: String?) -> PlaceState {
+        guard let cityID else {
+            return .unvisited
+        }
+
+        if cityID == homeCityID {
+            return .home
+        }
+
+        return visitedCityIDs.contains(cityID) ? .visited : .unvisited
+    }
+
+    private func cityFillColor(_ state: PlaceState) -> Color {
+        switch state {
+        case .home:
+            return Color(red: 0.98, green: 0.68, blue: 0.16)
+        case .visited:
+            return Color(red: 0.26, green: 0.86, blue: 0.64)
+        case .unvisited:
+            return Color(red: 0.28, green: 0.39, blue: 0.43)
+        }
+    }
+
+    private func cityStrokeColor(_ state: PlaceState) -> Color {
+        switch state {
+        case .home:
+            return Color(red: 1.0, green: 0.88, blue: 0.58)
+        case .visited:
+            return Color(red: 0.62, green: 1.0, blue: 0.82)
+        case .unvisited:
+            return Color(red: 0.46, green: 0.60, blue: 0.64)
+        }
+    }
+
+    private func cityLabelColor(_ state: PlaceState) -> Color {
+        switch state {
+        case .home:
+            return Color(red: 1.0, green: 0.85, blue: 0.48)
+        case .visited:
+            return Color(red: 0.76, green: 1.0, blue: 0.88)
+        case .unvisited:
+            return AppTheme.secondaryText.opacity(0.52)
+        }
+    }
+
+    private func regionColor(index: Int, isVisited: Bool) -> Color {
         let palette = [
             Color(red: 0.15, green: 0.52, blue: 0.62),
             Color(red: 0.18, green: 0.45, blue: 0.58),
             Color(red: 0.24, green: 0.55, blue: 0.50),
             Color(red: 0.31, green: 0.47, blue: 0.62)
         ]
-        return palette[index % palette.count].opacity(
-            isRegionMode ? 0.88 : 0.58
+        let color = palette[index % palette.count]
+        return color.opacity(
+            isVisited
+                ? (isRegionMode ? 0.92 : 0.60)
+                : (isRegionMode ? 0.26 : 0.16)
         )
     }
 

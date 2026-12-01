@@ -26,3 +26,12 @@
   rendering.
 - Only that country's journeys are shown as map markers.
 - Journey cards in the bottom panel link to the existing journey detail page.
+
+## Map status colors
+
+- Visited provinces are derived from Journey coordinates and rendered bright.
+- Unvisited provinces use a dim version of the same regional palettes.
+- Visited cities are derived from the nearest populated place to a Journey.
+- Home city uses a unique gold treatment; the current default is Shanghai.
+- Urban-area outlines are bundled to add visible city boundaries.
+- A compact legend explains home, visited, and unvisited states.
