@@ -3,7 +3,6 @@
 Phase 3 adds offline location and device-migration capabilities:
 
 - optional latitude and longitude on local Journey records
-- backward-compatible decoding for journeys created before coordinates existed
 - MapKit location picker for selecting journey coordinates
 - MapKit journey markers
 - RealityKit globe markers for journeys with coordinates
@@ -12,7 +11,7 @@ Phase 3 adds offline location and device-migration capabilities:
 - local atlas import through the system file importer
 - no backend, account, or cloud requirement
 
-The exported archive is the existing versioned `AtlasArchive` JSON format and
+The exported archive uses the current `AtlasArchive` JSON format and
 can be moved through Files, AirDrop, or another local transfer mechanism.
 
 ## Verification

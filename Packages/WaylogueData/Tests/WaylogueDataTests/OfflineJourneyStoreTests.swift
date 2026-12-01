@@ -83,27 +83,4 @@ struct OfflineJourneyStoreTests {
         #expect(imported == [journey])
     }
 
-    @Test("Journeys created before coordinates existed still decode")
-    func legacyJourneyDecoding() throws {
-        let json = """
-        {
-          "id": "3F2504E0-4F89-41D3-9A0C-0305E82C3301",
-          "title": "Legacy journey",
-          "destination": "Hong Kong",
-          "startDate": 0,
-          "endDate": 86400,
-          "companions": [],
-          "notes": "",
-          "createdAt": 0
-        }
-        """
-
-        let journey = try JSONDecoder().decode(
-            Journey.self,
-            from: Data(json.utf8)
-        )
-
-        #expect(journey.latitude == nil)
-        #expect(journey.longitude == nil)
-    }
 }

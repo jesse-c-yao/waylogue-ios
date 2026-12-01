@@ -1,30 +1,22 @@
-# Waylogue Backend
+# WaylogueData
 
-This repository contains the data and service layer for Waylogue.
+This package contains Waylogue's current local data model and persistence layer.
 
-## MVP Mode: Offline
+## Offline Model
 
-Waylogue is initially defined as an offline-first application:
+- No registration or login is required.
+- Core data functionality does not depend on the internet.
+- Journey data and photographs are stored locally on the user's phone.
+- No remote account or cloud service is required.
 
-- No user registration or login is required.
-- Core app functionality does not depend on internet access.
-- User data is stored locally on the user's phone using the device's database
-  and storage capabilities.
-- No remote account or cloud service is required for the initial product.
+## Device Migration
 
-## Future Requirement: Device Migration
+The package exports and imports the current `AtlasArchive` JSON format so an
+Atlas can be moved between phones through local file transfer.
 
-The data model and persistence layer must be designed so that user data can
-eventually be migrated from one phone to another.
+The archive preserves:
 
-The migration mechanism is not implemented yet. Future design work should
-consider:
-
-- a portable export format;
-- reliable import and validation;
-- preservation of photographs, notes, journey metadata, and relationships;
-- secure transfer and backup;
-- versioned data migration across app releases.
-
-The initial implementation should avoid choices that make portable export
-impossible.
+- journey metadata;
+- notes and companion information;
+- cover photographs;
+- map coordinates.
