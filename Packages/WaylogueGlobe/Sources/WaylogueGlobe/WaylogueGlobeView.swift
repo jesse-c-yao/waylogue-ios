@@ -23,12 +23,16 @@ public struct WaylogueGlobeView: View {
     }
 
     public var body: some View {
-        GlobeRealityView(
-            markers: markers,
-            languageCode: languageCode,
-            homeCountryCode: homeCountryCode,
-            highlightedCountryCodes: highlightedCountryCodes,
-            zoomPercent: $zoomPercent
-        )
+        ZStack {
+            GalaxyBackdrop()
+
+            GlobeRealityView(
+                markers: markers,
+                languageCode: languageCode,
+                homeCountryCode: homeCountryCode,
+                highlightedCountryCodes: highlightedCountryCodes,
+                zoomPercent: $zoomPercent
+            )
+        }
     }
 }

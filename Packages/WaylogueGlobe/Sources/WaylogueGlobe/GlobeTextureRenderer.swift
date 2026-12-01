@@ -304,16 +304,16 @@ enum PoliticalGlobeRenderer {
 
     private enum AppColors {
         static let ocean = UIColor(
-            red: 0.035,
-            green: 0.145,
-            blue: 0.235,
+            red: 0.02,
+            green: 0.32,
+            blue: 0.52,
             alpha: 1
         )
         static let border = UIColor(
-            red: 0.08,
-            green: 0.15,
-            blue: 0.20,
-            alpha: 0.75
+            red: 0.04,
+            green: 0.16,
+            blue: 0.24,
+            alpha: 0.85
         )
         static let homeCountry = UIColor(
             red: 0.96,

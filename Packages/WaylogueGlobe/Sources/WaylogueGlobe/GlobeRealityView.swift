@@ -24,14 +24,10 @@ struct GlobeRealityView: UIViewRepresentable {
             automaticallyConfigureSession: false
         )
         arView.renderOptions.insert(.disableGroundingShadows)
-        arView.environment.background = .color(
-            UIColor(
-                red: 0.04,
-                green: 0.06,
-                blue: 0.09,
-                alpha: 1
-            )
-        )
+        arView.isOpaque = false
+        arView.backgroundColor = .clear
+        arView.layer.isOpaque = false
+        arView.environment.background = .color(.clear)
 
         let globeAnchor = AnchorEntity()
         let globe = ModelEntity(

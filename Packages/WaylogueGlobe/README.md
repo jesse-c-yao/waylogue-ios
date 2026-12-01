@@ -5,6 +5,8 @@ An isolated iOS globe component for Waylogue.
 The package owns:
 
 - the RealityKit sphere and gesture handling;
+- a procedural galaxy backdrop with nebula light and stars;
+- the globe ocean palette and atmosphere glow;
 - political country boundaries;
 - country lookup by latitude and longitude;
 - country fill states and label rendering;
