@@ -128,7 +128,8 @@ for feature in features {
         continue
     }
 
-    let country = properties["ADMIN"] as? String ?? "Unknown"
+    let sourceCountry = properties["ADMIN"] as? String ?? "Unknown"
+    let country = sourceCountry == "Taiwan" ? "China" : sourceCountry
     let path = CGMutablePath()
 
     for polygon in polygonRings(from: geometry) {

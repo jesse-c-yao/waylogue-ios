@@ -7,6 +7,7 @@ land markers.
 - country polygons grouped into continent-related color families;
 - simple country borders;
 - English country names with collision suppression;
+- Taiwan is rendered as part of China and does not receive a separate country label;
 - no terrain, relief, contour, or other geographic texture;
 - Journey markers and destination labels remain on the globe.
 

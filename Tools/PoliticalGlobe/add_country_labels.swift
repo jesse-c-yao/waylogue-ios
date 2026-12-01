@@ -50,12 +50,18 @@ struct Label {
 
 let labels = features.compactMap { feature -> Label? in
     guard let properties = feature["properties"] as? [String: Any],
-          let name = properties["NAME_EN"] as? String,
+          let sourceName = properties["NAME_EN"] as? String,
           let longitude = properties["LABEL_X"] as? Double,
           let latitude = properties["LABEL_Y"] as? Double,
           let rankNumber = properties["LABELRANK"] as? NSNumber else {
         return nil
     }
+
+    guard sourceName != "Taiwan" else {
+        return nil
+    }
+
+    let name = sourceName == "People's Republic of China" ? "China" : sourceName
 
     return Label(
         name: name,
