@@ -12,6 +12,8 @@
 - Country selection is exposed through `WaylogueGlobeView`'s
   `onCountrySelect` closure.
 - Tap recognition waits for the pan gesture to fail, preserving free rotation.
+- Country taps provide haptic plus scale feedback before navigation.
+- Globe dragging decelerates with rotational inertia.
 
 ## Country map
 

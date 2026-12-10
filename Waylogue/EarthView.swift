@@ -44,29 +44,33 @@ struct EarthView: View {
             )
             .ignoresSafeArea(edges: .bottom)
 
-            HStack(spacing: 12) {
-                Text(copy.home.zoom)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(AppTheme.secondaryText)
+            VStack(spacing: 8) {
+                HStack(spacing: 12) {
+                    Text(copy.home.zoom)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(AppTheme.secondaryText)
 
-                Slider(
-                    value: $zoomPercent,
-                    in: 50...200,
-                    step: 5
-                )
-                .tint(AppTheme.accent)
-                .accessibilityLabel(copy.home.zoom)
-                .accessibilityValue("\(Int(zoomPercent))%")
+                    Slider(
+                        value: $zoomPercent,
+                        in: 50...200,
+                        step: 5
+                    )
+                    .tint(AppTheme.accent)
+                    .accessibilityLabel(copy.home.zoom)
+                    .accessibilityValue("\(Int(zoomPercent))%")
 
-                Text("\(Int(zoomPercent))%")
-                    .font(.caption.monospacedDigit().weight(.semibold))
-                    .foregroundStyle(AppTheme.primaryText)
-                    .frame(width: 46, alignment: .trailing)
+                    Text("\(Int(zoomPercent))%")
+                        .font(.caption.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(AppTheme.primaryText)
+                        .frame(width: 46, alignment: .trailing)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
+                .background(.ultraThinMaterial)
+                .clipShape(Capsule())
+
+                globeLegend
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 9)
-            .background(.ultraThinMaterial)
-            .clipShape(Capsule())
             .padding(.horizontal, 16)
             .padding(.top, 8)
 
@@ -86,6 +90,45 @@ struct EarthView: View {
         .background(AppTheme.background)
         .navigationDestination(item: $selectedCountry) { country in
             CountryMapView(country: country)
+        }
+    }
+
+    private var globeLegend: some View {
+        HStack(spacing: 12) {
+            legendItem(
+                color: Color(red: 0.96, green: 0.70, blue: 0.20),
+                text: AppCopyProvider.currentLanguageCode == "zh"
+                    ? "家乡"
+                    : "Home"
+            )
+            legendItem(
+                color: Color(red: 0.31, green: 0.76, blue: 0.67),
+                text: AppCopyProvider.currentLanguageCode == "zh"
+                    ? "去过"
+                    : "Visited"
+            )
+            legendItem(
+                color: Color(red: 0.38, green: 0.43, blue: 0.47),
+                text: AppCopyProvider.currentLanguageCode == "zh"
+                    ? "未去过"
+                    : "Other"
+            )
+        }
+        .font(.caption2.weight(.medium))
+        .foregroundStyle(AppTheme.secondaryText)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background(.ultraThinMaterial)
+        .clipShape(Capsule())
+        .allowsHitTesting(false)
+    }
+
+    private func legendItem(color: Color, text: String) -> some View {
+        HStack(spacing: 4) {
+            Circle()
+                .fill(color)
+                .frame(width: 7, height: 7)
+            Text(text)
         }
     }
 }

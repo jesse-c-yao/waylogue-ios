@@ -3,7 +3,7 @@
 The Earth view now communicates travel status through three country fills:
 
 - home country, China: saturated gold;
-- visited other countries: bright continent-family colors;
+- visited other countries: a coherent bright teal with subtle variation;
 - unvisited other countries: low-saturation gray.
 
 China is a distinct home-country category, so its fill remains gold in both
@@ -29,7 +29,9 @@ country label.
 - Country labels use a restrained map-ink treatment with no outline or plate.
 - English labels use uppercase tracking; Chinese labels retain their normal form.
 - Light labels receive a subtle shadow; dark labels remain clean on lighter fills.
-- Country labels still follow the existing zoom tiers.
+- Major labels fade in from 70 to 80 percent.
+- Detailed labels fade in from 140 to 155 percent.
+- Country borders use a stable, slightly heavier texture stroke.
 
 ## Platform
 

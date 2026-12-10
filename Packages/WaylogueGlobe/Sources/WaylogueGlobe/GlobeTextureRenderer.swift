@@ -15,10 +15,14 @@ enum PoliticalGlobeRenderer {
         language: String,
         homeCountryCode: String,
         highlightedCountryCodes: Set<String>,
-        maxRank: Int
+        maxRank: Int,
+        majorLabelOpacity: CGFloat,
+        detailLabelOpacity: CGFloat
     ) -> UIImage? {
         let sortedCodes = highlightedCountryCodes.sorted().joined(separator: ",")
-        let cacheKey = "\(language)-\(homeCountryCode)-\(maxRank)-\(sortedCodes)" as NSString
+        let majorStep = Int((majorLabelOpacity * 10).rounded())
+        let detailStep = Int((detailLabelOpacity * 10).rounded())
+        let cacheKey = "\(language)-\(homeCountryCode)-\(maxRank)-\(majorStep)-\(detailStep)-\(sortedCodes)" as NSString
 
         if let cached = cache.object(forKey: cacheKey) {
             return cached
@@ -57,7 +61,7 @@ enum PoliticalGlobeRenderer {
                 path.fill()
 
                 AppColors.border.setStroke()
-                path.lineWidth = 1.1
+                path.lineWidth = 1.35
                 path.stroke()
 
                 guard feature.displayName(language: language) != nil,
@@ -68,7 +72,12 @@ enum PoliticalGlobeRenderer {
                 labels.append((feature: feature, color: fillColor))
             }
 
-            drawLabels(labels: labels, language: language)
+            drawLabels(
+                labels: labels,
+                language: language,
+                majorOpacity: majorLabelOpacity,
+                detailOpacity: detailLabelOpacity
+            )
         }
 
         cache.setObject(image, forKey: cacheKey)
@@ -77,12 +86,21 @@ enum PoliticalGlobeRenderer {
 
     private static func drawLabels(
         labels: [(feature: PoliticalCountryFeature, color: UIColor)],
-        language: String
+        language: String,
+        majorOpacity: CGFloat,
+        detailOpacity: CGFloat
     ) {
         var occupied: [CGRect] = []
 
         for item in labels.sorted(by: { $0.feature.labelRank < $1.feature.labelRank }) {
             guard let text = item.feature.displayName(language: language) else {
+                continue
+            }
+
+            let opacity = item.feature.labelRank <= 3
+                ? majorOpacity
+                : detailOpacity
+            guard opacity > 0.01 else {
                 continue
             }
 
@@ -92,6 +110,7 @@ enum PoliticalGlobeRenderer {
                 CGFloat(36.0 - Double(item.feature.labelRank) * 2.5)
             )
             let textColor = contrastTextColor(for: item.color)
+                .withAlphaComponent(opacity)
             let font = UIFont.systemFont(ofSize: fontSize, weight: .medium)
             var attributes: [NSAttributedString.Key: Any] = [
                 .font: font,
@@ -101,7 +120,8 @@ enum PoliticalGlobeRenderer {
 
             if textColor == AppColors.lightText {
                 let shadow = NSShadow()
-                shadow.shadowColor = UIColor.black.withAlphaComponent(0.48)
+                shadow.shadowColor = UIColor.black
+                    .withAlphaComponent(0.48 * opacity)
                 shadow.shadowBlurRadius = 2.2
                 shadow.shadowOffset = CGSize(width: 0, height: 1)
                 attributes[.shadow] = shadow
@@ -174,59 +194,30 @@ enum PoliticalGlobeRenderer {
         case .homeCountry:
             return AppColors.homeCountry
         case .highlightedOtherCountry:
-            return brightColor(
-                base: continentColor(feature.continent),
-                key: feature.admin
-            )
+            return visitedColor(key: feature.admin)
         case .unhighlightedOtherCountry:
             return dimColor(key: feature.admin)
         }
     }
 
-    private static func brightColor(
-        base: (CGFloat, CGFloat, CGFloat),
-        key: String
-    ) -> UIColor {
-        let offset = CGFloat(stableHash(key) % 15 - 7) / 100
+    private static func visitedColor(key: String) -> UIColor {
+        let variation = CGFloat(stableHash(key) % 9 - 4) / 100
         return UIColor(
-            red: clamp(base.0 + offset),
-            green: clamp(base.1 + offset * 0.65),
-            blue: clamp(base.2 - offset * 0.35),
+            red: clamp(0.27 + variation * 0.35),
+            green: clamp(0.72 + variation * 0.55),
+            blue: clamp(0.61 + variation * 0.25),
             alpha: 1
         )
     }
 
     private static func dimColor(key: String) -> UIColor {
-        let variation = CGFloat(stableHash(key) % 12) / 100
+        let variation = CGFloat(stableHash(key) % 10 - 5) / 100
         return UIColor(
-            red: 0.52 + variation,
-            green: 0.54 + variation,
-            blue: 0.56 + variation,
+            red: clamp(0.34 + variation * 0.4),
+            green: clamp(0.39 + variation * 0.4),
+            blue: clamp(0.43 + variation * 0.2),
             alpha: 1
         )
-    }
-
-    private static func continentColor(
-        _ continent: String
-    ) -> (CGFloat, CGFloat, CGFloat) {
-        switch continent {
-        case "Africa":
-            return (0.91, 0.65, 0.32)
-        case "Antarctica":
-            return (0.77, 0.84, 0.87)
-        case "Asia":
-            return (0.42, 0.76, 0.50)
-        case "Europe":
-            return (0.61, 0.53, 0.88)
-        case "North America":
-            return (0.89, 0.57, 0.38)
-        case "Oceania":
-            return (0.33, 0.75, 0.82)
-        case "South America":
-            return (0.38, 0.80, 0.55)
-        default:
-            return (0.48, 0.66, 0.70)
-        }
     }
 
     private static func contrastTextColor(for background: UIColor) -> UIColor {
@@ -304,16 +295,16 @@ enum PoliticalGlobeRenderer {
 
     private enum AppColors {
         static let ocean = UIColor(
-            red: 0.02,
-            green: 0.32,
-            blue: 0.52,
+            red: 0.025,
+            green: 0.24,
+            blue: 0.40,
             alpha: 1
         )
         static let border = UIColor(
-            red: 0.04,
-            green: 0.16,
-            blue: 0.24,
-            alpha: 0.85
+            red: 0.035,
+            green: 0.13,
+            blue: 0.18,
+            alpha: 0.82
         )
         static let homeCountry = UIColor(
             red: 0.96,

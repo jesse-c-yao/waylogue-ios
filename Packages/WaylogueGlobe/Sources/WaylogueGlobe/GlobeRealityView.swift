@@ -1,3 +1,4 @@
+import QuartzCore
 import RealityKit
 import SwiftUI
 import UIKit
@@ -95,6 +96,10 @@ struct GlobeRealityView: UIViewRepresentable {
         return arView
     }
 
+    static func dismantleUIView(_ uiView: ARView, coordinator: Coordinator) {
+        coordinator.stopRotationInertia()
+    }
+
     func updateUIView(_ uiView: ARView, context: Context) {
         context.coordinator.zoomPercent = $zoomPercent
         context.coordinator.onCountrySelect = onCountrySelect
@@ -122,6 +127,10 @@ struct GlobeRealityView: UIViewRepresentable {
         private var languageCode: String
         private var homeCountryCode: String
         private var highlightedCountryCodes: Set<String> = []
+        private var rotationVelocity = CGPoint.zero
+        private var inertiaLink: CADisplayLink?
+        private var isSelectingCountry = false
+        private let selectionFeedback = UIImpactFeedbackGenerator(style: .light)
 
         init(
             zoomPercent: Binding<Double>,
@@ -139,17 +148,21 @@ struct GlobeRealityView: UIViewRepresentable {
 
         @objc
         func handlePan(_ gesture: UIPanGestureRecognizer) {
-            guard let globe else { return }
-            let translation = gesture.translation(in: gesture.view)
+            guard globe != nil else { return }
 
+            if gesture.state == .began {
+                stopRotationInertia()
+            }
+
+            let translation = gesture.translation(in: gesture.view)
             yaw += Float(translation.x) * 0.008
             pitch += Float(translation.y) * 0.008
-
-            let yawRotation = simd_quatf(angle: yaw, axis: [0, 1, 0])
-            let pitchRotation = simd_quatf(angle: pitch, axis: [1, 0, 0])
-            globe.orientation = simd_mul(pitchRotation, yawRotation)
-
+            applyOrientation()
             gesture.setTranslation(.zero, in: gesture.view)
+
+            if gesture.state == .ended || gesture.state == .cancelled {
+                startRotationInertia(velocity: gesture.velocity(in: gesture.view))
+            }
         }
 
         @objc
@@ -172,19 +185,36 @@ struct GlobeRealityView: UIViewRepresentable {
                 Double(direction.z)
             ) * 180 / Double.pi
 
-            guard let country = CountryAtlas.country(
-                latitude: latitude,
-                longitude: longitude
-            ) else {
+            guard !isSelectingCountry,
+                  let country = CountryAtlas.country(
+                      latitude: latitude,
+                      longitude: longitude
+                  ) else {
                 return
             }
 
-            onCountrySelect(country)
+            isSelectingCountry = true
+            selectionFeedback.prepare()
+            selectionFeedback.impactOccurred(intensity: 0.72)
+
+            let restingScale = Float(zoomPercent.wrappedValue / 100)
+            globe.scale = SIMD3(repeating: restingScale * 1.012)
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) { [weak self] in
+                guard let self else { return }
+                applyZoom(zoomPercent.wrappedValue)
+                onCountrySelect(country)
+
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                    self.isSelectingCountry = false
+                }
+            }
         }
 
         @objc
         func handlePinch(_ gesture: UIPinchGestureRecognizer) {
             if gesture.state == .began {
+                stopRotationInertia()
                 pinchStartZoom = zoomPercent.wrappedValue
             }
 
@@ -222,10 +252,12 @@ struct GlobeRealityView: UIViewRepresentable {
         }
 
         private func requestTexture(for zoomPercent: Double) {
-            let maxRank = labelRank(for: zoomPercent)
+            let visibility = labelVisibility(for: zoomPercent)
             let language = languageCode
             let highlighted = highlightedCountryCodes.sorted().joined(separator: ",")
-            let key = "\(language)-\(homeCountryCode)-\(maxRank)-\(highlighted)"
+            let majorStep = Int((visibility.major * 10).rounded())
+            let detailStep = Int((visibility.detail * 10).rounded())
+            let key = "\(language)-\(homeCountryCode)-\(visibility.rank)-\(majorStep)-\(detailStep)-\(highlighted)"
 
             guard key != requestedTextureKey else {
                 return
@@ -243,7 +275,9 @@ struct GlobeRealityView: UIViewRepresentable {
                         language: language,
                         homeCountryCode: homeCountryCopy,
                         highlightedCountryCodes: highlightedCopy,
-                        maxRank: maxRank
+                        maxRank: visibility.rank,
+                        majorLabelOpacity: visibility.major,
+                        detailLabelOpacity: visibility.detail
                     )
                 }.value
 
@@ -267,11 +301,77 @@ struct GlobeRealityView: UIViewRepresentable {
             }
         }
 
-        private func labelRank(for zoomPercent: Double) -> Int {
-            if zoomPercent < 75 {
-                return 0
+        private func labelVisibility(
+            for zoomPercent: Double
+        ) -> (rank: Int, major: CGFloat, detail: CGFloat) {
+            let major: CGFloat
+            let detail: CGFloat
+
+            if zoomPercent < 70 {
+                return (0, 0, 0)
+            } else if zoomPercent < 80 {
+                major = CGFloat((zoomPercent - 70) / 10)
+                detail = 0
+            } else if zoomPercent < 140 {
+                major = 1
+                detail = 0
+            } else if zoomPercent < 155 {
+                major = 1
+                detail = CGFloat((zoomPercent - 140) / 15)
+            } else {
+                major = 1
+                detail = 1
             }
-            return zoomPercent >= 150 ? 6 : 3
+
+            return (
+                zoomPercent >= 140 ? 6 : 3,
+                major,
+                detail
+            )
+        }
+
+        private func startRotationInertia(velocity: CGPoint) {
+            let speed = hypot(velocity.x, velocity.y)
+            guard speed > 120 else {
+                return
+            }
+
+            rotationVelocity = CGPoint(
+                x: min(max(velocity.x, -1_400), 1_400),
+                y: min(max(velocity.y, -1_400), 1_400)
+            )
+            inertiaLink?.invalidate()
+            let link = CADisplayLink(
+                target: self,
+                selector: #selector(stepRotationInertia(_:))
+            )
+            link.add(to: .main, forMode: .common)
+            inertiaLink = link
+        }
+
+        @objc
+        private func stepRotationInertia(_ link: CADisplayLink) {
+            let deltaTime = min(
+                max(link.targetTimestamp - link.timestamp, 0),
+                1.0 / 30.0
+            )
+            yaw += Float(rotationVelocity.x * deltaTime * 0.008)
+            pitch += Float(rotationVelocity.y * deltaTime * 0.008)
+            applyOrientation()
+
+            let damping = pow(0.92, deltaTime * 60)
+            rotationVelocity.x *= damping
+            rotationVelocity.y *= damping
+
+            if hypot(rotationVelocity.x, rotationVelocity.y) < 18 {
+                stopRotationInertia()
+            }
+        }
+
+        func stopRotationInertia() {
+            inertiaLink?.invalidate()
+            inertiaLink = nil
+            rotationVelocity = .zero
         }
 
         private func rebuildMarkers(_ markers: [GlobeMarker]) {
