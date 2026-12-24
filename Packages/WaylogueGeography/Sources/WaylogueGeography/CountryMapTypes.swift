@@ -1,6 +1,6 @@
 import Foundation
 
-public struct GlobeCoordinate: Hashable, Sendable {
+public struct GeoCoordinate: Hashable, Sendable {
     public let latitude: Double
     public let longitude: Double
 
@@ -10,27 +10,27 @@ public struct GlobeCoordinate: Hashable, Sendable {
     }
 }
 
-public struct GlobePolygon: Hashable, Sendable {
-    public let rings: [[GlobeCoordinate]]
+public struct GeoPolygon: Hashable, Sendable {
+    public let rings: [[GeoCoordinate]]
 
-    public init(rings: [[GlobeCoordinate]]) {
+    public init(rings: [[GeoCoordinate]]) {
         self.rings = rings
     }
 }
 
-public struct GlobeRegion: Identifiable, Hashable, Sendable {
+public struct GeoRegion: Identifiable, Hashable, Sendable {
     public let id: String
     public let nameEN: String
     public let nameZH: String
-    public let center: GlobeCoordinate
-    public let polygons: [GlobePolygon]
+    public let center: GeoCoordinate
+    public let polygons: [GeoPolygon]
 
     public init(
         id: String,
         nameEN: String,
         nameZH: String,
-        center: GlobeCoordinate,
-        polygons: [GlobePolygon]
+        center: GeoCoordinate,
+        polygons: [GeoPolygon]
     ) {
         self.id = id
         self.nameEN = nameEN
@@ -40,18 +40,18 @@ public struct GlobeRegion: Identifiable, Hashable, Sendable {
     }
 }
 
-public struct GlobeCity: Identifiable, Hashable, Sendable {
+public struct GeoCity: Identifiable, Hashable, Sendable {
     public let id: String
     public let nameEN: String
     public let nameZH: String
-    public let coordinate: GlobeCoordinate
+    public let coordinate: GeoCoordinate
     public let rank: Int
 
     public init(
         id: String,
         nameEN: String,
         nameZH: String,
-        coordinate: GlobeCoordinate,
+        coordinate: GeoCoordinate,
         rank: Int
     ) {
         self.id = id
@@ -62,17 +62,17 @@ public struct GlobeCity: Identifiable, Hashable, Sendable {
     }
 }
 
-public struct GlobeUrbanArea: Identifiable, Hashable, Sendable {
+public struct GeoUrbanArea: Identifiable, Hashable, Sendable {
     public let id: String
     public let cityID: String?
-    public let center: GlobeCoordinate
-    public let polygons: [GlobePolygon]
+    public let center: GeoCoordinate
+    public let polygons: [GeoPolygon]
 
     public init(
         id: String,
         cityID: String?,
-        center: GlobeCoordinate,
-        polygons: [GlobePolygon]
+        center: GeoCoordinate,
+        polygons: [GeoPolygon]
     ) {
         self.id = id
         self.cityID = cityID
@@ -82,18 +82,18 @@ public struct GlobeUrbanArea: Identifiable, Hashable, Sendable {
 }
 
 public struct CountryMapData: Sendable {
-    public let country: GlobeCountry
-    public let countryPolygons: [GlobePolygon]
-    public let regions: [GlobeRegion]
-    public let cities: [GlobeCity]
-    public let urbanAreas: [GlobeUrbanArea]
+    public let country: AtlasCountry
+    public let countryPolygons: [GeoPolygon]
+    public let regions: [GeoRegion]
+    public let cities: [GeoCity]
+    public let urbanAreas: [GeoUrbanArea]
 
     public init(
-        country: GlobeCountry,
-        countryPolygons: [GlobePolygon],
-        regions: [GlobeRegion],
-        cities: [GlobeCity],
-        urbanAreas: [GlobeUrbanArea]
+        country: AtlasCountry,
+        countryPolygons: [GeoPolygon],
+        regions: [GeoRegion],
+        cities: [GeoCity],
+        urbanAreas: [GeoUrbanArea]
     ) {
         self.country = country
         self.countryPolygons = countryPolygons
@@ -103,8 +103,8 @@ public struct CountryMapData: Sendable {
     }
 
     public func region(
-        containing coordinate: GlobeCoordinate
-    ) -> GlobeRegion? {
+        containing coordinate: GeoCoordinate
+    ) -> GeoRegion? {
         regions.first { region in
             region.polygons.contains { polygon in
                 Self.contains(coordinate, polygon: polygon)
@@ -113,9 +113,9 @@ public struct CountryMapData: Sendable {
     }
 
     public func nearestCity(
-        to coordinate: GlobeCoordinate,
+        to coordinate: GeoCoordinate,
         maximumDistance: Double
-    ) -> GlobeCity? {
+    ) -> GeoCity? {
         cities
             .map { city in
                 (city, Self.squaredDistance(coordinate, city.coordinate))
@@ -126,8 +126,8 @@ public struct CountryMapData: Sendable {
     }
 
     private static func contains(
-        _ coordinate: GlobeCoordinate,
-        polygon: GlobePolygon
+        _ coordinate: GeoCoordinate,
+        polygon: GeoPolygon
     ) -> Bool {
         var inside = false
 
@@ -158,8 +158,8 @@ public struct CountryMapData: Sendable {
     }
 
     private static func squaredDistance(
-        _ first: GlobeCoordinate,
-        _ second: GlobeCoordinate
+        _ first: GeoCoordinate,
+        _ second: GeoCoordinate
     ) -> Double {
         let latitudeDelta = first.latitude - second.latitude
         let longitudeDelta = first.longitude - second.longitude

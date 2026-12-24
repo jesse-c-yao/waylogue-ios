@@ -1,5 +1,9 @@
 # Phase 3 Implementation
 
+Historical phase record. The custom RealityKit globe described here was later
+removed and replaced by Mapbox Maps SDK; see `README.md` for the current
+architecture.
+
 Phase 3 adds offline location and device-migration capabilities:
 
 - optional latitude and longitude on local Journey records

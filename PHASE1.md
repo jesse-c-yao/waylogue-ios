@@ -1,5 +1,9 @@
 # Phase 1 Implementation
 
+Historical phase record. The custom RealityKit globe described here was later
+removed and replaced by Mapbox Maps SDK; see `README.md` for the current
+architecture.
+
 The initial iOS vertical slice includes:
 
 - SwiftUI application shell

@@ -1,5 +1,10 @@
 # Phase 6 Implementation
 
+This phase document records the previous custom globe implementation. The
+Earth screen was later replaced by Mapbox Maps SDK; see `README.md` for the
+current architecture. The country detail map and offline country lookup remain
+in `Packages/WaylogueGeography`.
+
 ## Country selection
 
 - The globe has a spherical collision shape for hit testing.

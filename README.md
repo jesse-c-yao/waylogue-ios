@@ -5,11 +5,11 @@ This repository contains the native iOS implementation of Waylogue.
 ## Technical Direction
 
 - Build the application using SwiftUI.
-- Use RealityKit for the interactive 3D Earth overview and travel-experience
-  highlights.
+- Use the Mapbox Maps SDK for the interactive globe overview and journey
+  overlays.
 - Use MapKit for country-level maps, city highlights, and geographic context.
-- Consume app data from the device-local persistence layer; the iOS client must
-  not require user registration or a network connection for its core experience.
+- Consume journey data from device-local persistence; Mapbox basemap tiles need
+  a network connection unless the user has downloaded offline regions.
 
 Detailed project structure, deployment targets, and implementation conventions
 will be added as the iOS application is developed.
@@ -19,9 +19,19 @@ will be added as the iOS application is developed.
 - `Waylogue/` contains the application shell, screens, and product-specific
   adaptation of app data.
 - `Packages/WaylogueData/` contains the local Journey persistence model.
-- `Packages/WaylogueGlobe/` is an independent local Swift package containing
-  the interactive globe, country atlas, political renderer, and bundled
-  boundary data. It has no dependency on the Waylogue application model.
+- `Packages/WaylogueGeography/` contains offline country lookup and bundled
+  Natural Earth data for country-level maps and location selection. Earth view
+  rendering is provided by the Mapbox Maps SDK.
 
-The globe package is intentionally self-contained so it can later move into a
-separate repository and be consumed as a remote Swift package.
+Set `MAPBOX_PUBLIC_TOKEN` in `Config/Mapbox.local.xcconfig` to load the Mapbox
+basemap. Copy `Config/Mapbox.local.xcconfig.example` as a starting point. Use a
+public `pk.` token and keep it out of source control; the local config file is
+ignored by Git.
+
+The Earth screen uses the Mapbox Standard style in globe projection. The local
+geography package remains for country hit-testing and the country detail map;
+the previous RealityKit sphere, custom globe texture renderer, and procedural
+space backdrop have been removed.
+
+Mapbox offline packs can cover selected regions and zoom ranges. The globe's
+full-detail world basemap is not bundled with the app.

@@ -1,6 +1,6 @@
 import Foundation
 
-public struct GlobeMarker: Identifiable, Hashable, Sendable {
+public struct JourneyMarker: Identifiable, Hashable, Sendable {
     public let id: String
     public let latitude: Double
     public let longitude: Double
@@ -19,7 +19,7 @@ public struct GlobeMarker: Identifiable, Hashable, Sendable {
     }
 }
 
-public struct GlobeCountry: Identifiable, Hashable, Sendable {
+public struct AtlasCountry: Identifiable, Hashable, Sendable {
     public let id: String
     public let nameEN: String
     public let nameZH: String

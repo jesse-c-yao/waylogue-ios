@@ -1,5 +1,9 @@
 # Phase 5 Implementation
 
+Historical phase record. The custom political globe renderer described here
+was later removed and replaced by Mapbox Maps SDK; see `README.md` for the
+current architecture.
+
 The Earth view now communicates travel status through three country fills:
 
 - home country, China: saturated gold;

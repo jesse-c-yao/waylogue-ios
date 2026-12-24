@@ -1,12 +1,12 @@
 import SwiftUI
 import WaylogueData
-import WaylogueGlobe
+import WaylogueGeography
 
 struct CountryMapView: View {
     @EnvironmentObject private var model: AppModel
     @State private var mapData: CountryMapData?
 
-    let country: GlobeCountry
+    let country: AtlasCountry
 
     private let languageCode = AppCopyProvider.currentLanguageCode
 
@@ -18,14 +18,14 @@ struct CountryMapView: View {
         model.journeys.filter { $0.countryCode == country.id }
     }
 
-    private var journeyMarkers: [GlobeMarker] {
+    private var journeyMarkers: [JourneyMarker] {
         journeys.compactMap { journey in
             guard let latitude = journey.latitude,
                   let longitude = journey.longitude else {
                 return nil
             }
 
-            return GlobeMarker(
+            return JourneyMarker(
                 id: journey.id.uuidString,
                 latitude: latitude,
                 longitude: longitude,
@@ -152,14 +152,14 @@ struct CountryMapView: View {
         }?.id
     }
 
-    private var journeyCoordinates: [GlobeCoordinate] {
+    private var journeyCoordinates: [GeoCoordinate] {
         journeys.compactMap { journey in
             guard let latitude = journey.latitude,
                   let longitude = journey.longitude else {
                 return nil
             }
 
-            return GlobeCoordinate(
+            return GeoCoordinate(
                 latitude: latitude,
                 longitude: longitude
             )
@@ -188,7 +188,7 @@ struct CountryMapView: View {
 
 private struct CountryVectorMap: View {
     let data: CountryMapData
-    let journeyMarkers: [GlobeMarker]
+    let journeyMarkers: [JourneyMarker]
     let visitedRegionIDs: Set<String>
     let visitedCityIDs: Set<String>
     let homeCityID: String?
@@ -517,7 +517,7 @@ private struct CountryVectorMap: View {
 
         for marker in journeyMarkers {
             let point = projection.point(
-                for: GlobeCoordinate(
+                for: GeoCoordinate(
                     latitude: marker.latitude,
                     longitude: marker.longitude
                 )
@@ -559,7 +559,7 @@ private struct CountryVectorMap: View {
     }
 
     private func projectedPath(
-        for polygon: GlobePolygon,
+        for polygon: GeoPolygon,
         projection: MapProjection
     ) -> Path {
         var path = Path()
@@ -686,7 +686,7 @@ private struct CountryVectorMap: View {
 }
 
 private struct MapProjection {
-    let center: GlobeCoordinate
+    let center: GeoCoordinate
     let viewport: CGSize
     let zoom: Double
     let offset: CGSize
@@ -698,7 +698,7 @@ private struct MapProjection {
         zoom: Double,
         offset: CGSize
     ) {
-        center = GlobeCoordinate(
+        center = GeoCoordinate(
             latitude: data.country.centerLatitude,
             longitude: data.country.centerLongitude
         )
@@ -733,7 +733,7 @@ private struct MapProjection {
             * 0.76 / extent
     }
 
-    func point(for coordinate: GlobeCoordinate) -> CGPoint {
+    func point(for coordinate: GeoCoordinate) -> CGPoint {
         let raw = Self.mapCoordinate(coordinate, center: center)
         let scale = baseScale * zoom
 
@@ -750,8 +750,8 @@ private struct MapProjection {
     }
 
     private static func mapCoordinate(
-        _ coordinate: GlobeCoordinate,
-        center: GlobeCoordinate
+        _ coordinate: GeoCoordinate,
+        center: GeoCoordinate
     ) -> (x: Double, y: Double) {
         var longitudeDelta = coordinate.longitude - center.longitude
         if longitudeDelta > 180 {

@@ -1,6 +1,6 @@
 import MapKit
 import SwiftUI
-import WaylogueGlobe
+import WaylogueGeography
 
 struct LocationPickerView: View {
     @Environment(\.dismiss) private var dismiss

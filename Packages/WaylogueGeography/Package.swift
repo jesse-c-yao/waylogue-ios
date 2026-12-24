@@ -3,19 +3,19 @@
 import PackageDescription
 
 let package = Package(
-    name: "WaylogueGlobe",
+    name: "WaylogueGeography",
     platforms: [
         .iOS("18.0")
     ],
     products: [
         .library(
-            name: "WaylogueGlobe",
-            targets: ["WaylogueGlobe"]
+            name: "WaylogueGeography",
+            targets: ["WaylogueGeography"]
         )
     ],
     targets: [
         .target(
-            name: "WaylogueGlobe",
+            name: "WaylogueGeography",
             resources: [
                 .process("Resources")
             ]

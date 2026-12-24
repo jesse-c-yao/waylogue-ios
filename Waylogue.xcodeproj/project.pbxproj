@@ -12,12 +12,13 @@
 		300BE2C364594B9262B8BA8A /* zh-CN.json in Resources */ = {isa = PBXBuildFile; fileRef = 77047CCFDF6D15AD5C1D48DF /* zh-CN.json */; };
 		43456471B31B8BDA29699006 /* CountryMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 562A7D25E7425E7BE9F70849 /* CountryMapView.swift */; };
 		503193454D352C1DAC39967F /* JourneyListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA91453DF45D82A8C4B06A80 /* JourneyListView.swift */; };
+		640F15722DE9727002336FFA /* MapboxMaps in Frameworks */ = {isa = PBXBuildFile; productRef = 8596DA41694CD7980921C3CA /* MapboxMaps */; };
 		6C079E457D651F3565408AE4 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99AC9079470F7352F760DF41 /* HomeView.swift */; };
 		72E0E94B8367AE15F610F680 /* JourneyDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 098C867E319D95F606686D09 /* JourneyDetailView.swift */; };
 		7CAB00D7E81B946B4D5ACB38 /* WaylogueData in Frameworks */ = {isa = PBXBuildFile; productRef = 9389251904E35FA72DC3AF8B /* WaylogueData */; };
 		87AD4F17257D086B5A0FF1D9 /* WaylogueApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09C2915200EECEFC62A4134A /* WaylogueApp.swift */; };
 		8A044063655304D6C420B0B0 /* EarthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60667D77210D416476FEADD /* EarthView.swift */; };
-		A1F47CE04BDDFC48D45D4CB8 /* WaylogueGlobe in Frameworks */ = {isa = PBXBuildFile; productRef = 2D63CE7F2AA4A0CD0735D55D /* WaylogueGlobe */; };
+		A1F47CE04BDDFC48D45D4CB8 /* WaylogueGeography in Frameworks */ = {isa = PBXBuildFile; productRef = F3675A5F7F0648B0849CC682 /* WaylogueGeography */; };
 		AF3E7BB77B9309E4E0A7DA08 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73C4AD808CD8F5A22DBF9857 /* RootView.swift */; };
 		B2452AC5557EE73DE2B6E46D /* en-US.json in Resources */ = {isa = PBXBuildFile; fileRef = 5D9C42F87FBA3B1CB5D19B80 /* en-US.json */; };
 		B72222834447242632ABA6B9 /* WaylogueArchiveDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74CB66082F817E44FC165083 /* WaylogueArchiveDocument.swift */; };
@@ -27,6 +28,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		041C6B9379CD082E7C4AEA71 /* Mapbox.local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Mapbox.local.xcconfig; sourceTree = "<group>"; };
 		098C867E319D95F606686D09 /* JourneyDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyDetailView.swift; sourceTree = "<group>"; };
 		09C2915200EECEFC62A4134A /* WaylogueApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaylogueApp.swift; sourceTree = "<group>"; };
 		0E8630F722EB8A295648D4D8 /* LocationPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPickerView.swift; sourceTree = "<group>"; };
@@ -39,12 +41,12 @@
 		77047CCFDF6D15AD5C1D48DF /* zh-CN.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "zh-CN.json"; sourceTree = "<group>"; };
 		7BD00EC95F34910D7CE63CD2 /* AppCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCopy.swift; sourceTree = "<group>"; };
 		99AC9079470F7352F760DF41 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
-		A8A5C6EC12FA3E9C36FBC64A /* WaylogueGlobe */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WaylogueGlobe; path = Packages/WaylogueGlobe; sourceTree = SOURCE_ROOT; };
 		AA91453DF45D82A8C4B06A80 /* JourneyListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyListView.swift; sourceTree = "<group>"; };
 		C1E230373FEFE888E3455180 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		C60667D77210D416476FEADD /* EarthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthView.swift; sourceTree = "<group>"; };
 		C767C6E1018728DEE7CDAF41 /* JourneyEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyEditorView.swift; sourceTree = "<group>"; };
 		D12FFA847206CF4B48C9985A /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		E42F1CC4F2A3B35DB40AC9B4 /* WaylogueGeography */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WaylogueGeography; path = Packages/WaylogueGeography; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -53,7 +55,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				7CAB00D7E81B946B4D5ACB38 /* WaylogueData in Frameworks */,
-				A1F47CE04BDDFC48D45D4CB8 /* WaylogueGlobe in Frameworks */,
+				A1F47CE04BDDFC48D45D4CB8 /* WaylogueGeography in Frameworks */,
+				640F15722DE9727002336FFA /* MapboxMaps in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -64,7 +67,7 @@
 			isa = PBXGroup;
 			children = (
 				75A8758F09F5D6290065F3DC /* WaylogueData */,
-				A8A5C6EC12FA3E9C36FBC64A /* WaylogueGlobe */,
+				E42F1CC4F2A3B35DB40AC9B4 /* WaylogueGeography */,
 			);
 			path = Packages;
 			sourceTree = "<group>";
@@ -102,10 +105,19 @@
 		990BECF54C8A3E2D82149087 = {
 			isa = PBXGroup;
 			children = (
+				B6F869EEED2B50C4E564AB3F /* Config */,
 				03EC2DD0EE5A1658BA00A1C5 /* Packages */,
 				6AA9DA601D27FD24089BA8CD /* Waylogue */,
 				F1B118925272FA4C5E90D024 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		B6F869EEED2B50C4E564AB3F /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				041C6B9379CD082E7C4AEA71 /* Mapbox.local.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 		F1B118925272FA4C5E90D024 /* Products */ = {
@@ -134,7 +146,8 @@
 			name = Waylogue;
 			packageProductDependencies = (
 				9389251904E35FA72DC3AF8B /* WaylogueData */,
-				2D63CE7F2AA4A0CD0735D55D /* WaylogueGlobe */,
+				F3675A5F7F0648B0849CC682 /* WaylogueGeography */,
+				8596DA41694CD7980921C3CA /* MapboxMaps */,
 			);
 			productName = Waylogue;
 			productReference = 37DA5027A1C190D1813CDDBE /* Waylogue.app */;
@@ -161,8 +174,9 @@
 			mainGroup = 990BECF54C8A3E2D82149087;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				4F80BCFF828221450B6965CE /* XCRemoteSwiftPackageReference "mapbox-maps-ios-binary" */,
 				3FA2C07015F938325875A650 /* XCLocalSwiftPackageReference "Packages/WaylogueData" */,
-				C1BD7AEA210925B3E7C6CE8D /* XCLocalSwiftPackageReference "Packages/WaylogueGlobe" */,
+				8688D276FCB5C1B29363FAF9 /* XCLocalSwiftPackageReference "Packages/WaylogueGeography" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F1B118925272FA4C5E90D024 /* Products */;
@@ -212,11 +226,13 @@
 /* Begin XCBuildConfiguration section */
 		29ABBD3F1C00F2B57D94EE70 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 041C6B9379CD082E7C4AEA71 /* Mapbox.local.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Generated-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Waylogue;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -235,11 +251,13 @@
 		};
 		429CD45F2B199EE624A7A422 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 041C6B9379CD082E7C4AEA71 /* Mapbox.local.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Generated-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Waylogue;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -403,20 +421,36 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/WaylogueData;
 		};
-		C1BD7AEA210925B3E7C6CE8D /* XCLocalSwiftPackageReference "Packages/WaylogueGlobe" */ = {
+		8688D276FCB5C1B29363FAF9 /* XCLocalSwiftPackageReference "Packages/WaylogueGeography" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/WaylogueGlobe;
+			relativePath = Packages/WaylogueGeography;
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		4F80BCFF828221450B6965CE /* XCRemoteSwiftPackageReference "mapbox-maps-ios-binary" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/mapbox/mapbox-maps-ios-binary.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.37.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
-		2D63CE7F2AA4A0CD0735D55D /* WaylogueGlobe */ = {
+		8596DA41694CD7980921C3CA /* MapboxMaps */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = WaylogueGlobe;
+			package = 4F80BCFF828221450B6965CE /* XCRemoteSwiftPackageReference "mapbox-maps-ios-binary" */;
+			productName = MapboxMaps;
 		};
 		9389251904E35FA72DC3AF8B /* WaylogueData */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = WaylogueData;
+		};
+		F3675A5F7F0648B0849CC682 /* WaylogueGeography */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WaylogueGeography;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

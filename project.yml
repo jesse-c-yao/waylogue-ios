@@ -9,8 +9,11 @@ options:
 packages:
   WaylogueData:
     path: Packages/WaylogueData
-  WaylogueGlobe:
-    path: Packages/WaylogueGlobe
+  WaylogueGeography:
+    path: Packages/WaylogueGeography
+  MapboxMaps:
+    url: https://github.com/mapbox/mapbox-maps-ios-binary.git
+    from: 11.37.1
 
 settings:
   base:
@@ -21,6 +24,13 @@ targets:
   Waylogue:
     type: application
     platform: iOS
+    info:
+      path: Config/Generated-Info.plist
+      properties:
+        MBXAccessToken: $(MAPBOX_PUBLIC_TOKEN)
+    configFiles:
+      Debug: Config/Mapbox.local.xcconfig
+      Release: Config/Mapbox.local.xcconfig
     sources:
       - path: Waylogue
         excludes:
@@ -30,8 +40,10 @@ targets:
     dependencies:
       - package: WaylogueData
         product: WaylogueData
-      - package: WaylogueGlobe
-        product: WaylogueGlobe
+      - package: WaylogueGeography
+        product: WaylogueGeography
+      - package: MapboxMaps
+        product: MapboxMaps
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.waylogue.app
