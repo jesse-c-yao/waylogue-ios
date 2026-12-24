@@ -61,7 +61,7 @@ enum PoliticalGlobeRenderer {
                 path.fill()
 
                 AppColors.border.setStroke()
-                path.lineWidth = 1.35
+                path.lineWidth = 1.15
                 path.stroke()
 
                 guard feature.displayName(language: language) != nil,
@@ -194,28 +194,27 @@ enum PoliticalGlobeRenderer {
         case .homeCountry:
             return AppColors.homeCountry
         case .highlightedOtherCountry:
-            return visitedColor(key: feature.admin)
+            return visitedColor()
         case .unhighlightedOtherCountry:
-            return dimColor(key: feature.admin)
+            return dimColor()
         }
     }
 
-    private static func visitedColor(key: String) -> UIColor {
-        let variation = CGFloat(stableHash(key) % 9 - 4) / 100
+    private static func visitedColor() -> UIColor {
+        // Country fills encode journey status, not vegetation or climate.
         return UIColor(
-            red: clamp(0.27 + variation * 0.35),
-            green: clamp(0.72 + variation * 0.55),
-            blue: clamp(0.61 + variation * 0.25),
+            red: 0.22,
+            green: 0.70,
+            blue: 0.59,
             alpha: 1
         )
     }
 
-    private static func dimColor(key: String) -> UIColor {
-        let variation = CGFloat(stableHash(key) % 10 - 5) / 100
+    private static func dimColor() -> UIColor {
         return UIColor(
-            red: clamp(0.34 + variation * 0.4),
-            green: clamp(0.39 + variation * 0.4),
-            blue: clamp(0.43 + variation * 0.2),
+            red: 0.75,
+            green: 0.82,
+            blue: 0.77,
             alpha: 1
         )
     }
@@ -283,33 +282,23 @@ enum PoliticalGlobeRenderer {
         )
     }
 
-    private static func stableHash(_ value: String) -> UInt32 {
-        value.unicodeScalars.reduce(2_166_136_261) { result, scalar in
-            (result ^ scalar.value) &* 16_777_619
-        }
-    }
-
-    private static func clamp(_ value: CGFloat) -> CGFloat {
-        min(max(value, 0.12), 0.96)
-    }
-
     private enum AppColors {
         static let ocean = UIColor(
-            red: 0.025,
-            green: 0.24,
-            blue: 0.40,
+            red: 0.035,
+            green: 0.16,
+            blue: 0.25,
             alpha: 1
         )
         static let border = UIColor(
-            red: 0.035,
-            green: 0.13,
-            blue: 0.18,
-            alpha: 0.82
+            red: 0.16,
+            green: 0.30,
+            blue: 0.34,
+            alpha: 0.94
         )
         static let homeCountry = UIColor(
             red: 0.96,
-            green: 0.70,
-            blue: 0.20,
+            green: 0.68,
+            blue: 0.31,
             alpha: 1
         )
         static let darkText = UIColor(
