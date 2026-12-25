@@ -28,10 +28,12 @@ basemap. Copy `Config/Mapbox.local.xcconfig.example` as a starting point. Use a
 public `pk.` token and keep it out of source control; the local config file is
 ignored by Git.
 
-The Earth screen uses the Mapbox Standard style in globe projection. The local
-geography package remains for country hit-testing and the country detail map;
-the previous RealityKit sphere, custom globe texture renderer, and procedural
-space backdrop have been removed.
+The Earth screen uses the Mapbox Standard style in globe projection. The
+country detail page also uses the Mapbox SDK, with local geography data layered
+over the basemap for region boundaries and visit status. The geography package
+also supports country hit-testing and location selection. The previous
+RealityKit sphere, custom globe texture renderer, and procedural space backdrop
+have been removed.
 
 Mapbox offline packs can cover selected regions and zoom ranges. The globe's
 full-detail world basemap is not bundled with the app.
