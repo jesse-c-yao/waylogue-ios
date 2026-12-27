@@ -9,8 +9,9 @@ options:
 packages:
   WaylogueData:
     path: Packages/WaylogueData
-  WaylogueGeography:
-    path: Packages/WaylogueGeography
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution.git
+    from: 6.14.0
   MapboxMaps:
     url: https://github.com/mapbox/mapbox-maps-ios-binary.git
     from: 11.37.1
@@ -37,16 +38,19 @@ targets:
           - Resources
       - path: Waylogue/Resources
         buildPhase: resources
+      - path: AtlasData/AtlasCountries
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: WaylogueData
         product: WaylogueData
-      - package: WaylogueGeography
-        product: WaylogueGeography
+      - package: MapLibre
+        product: MapLibre
       - package: MapboxMaps
         product: MapboxMaps
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.waylogue.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.jesse.waylogue
         PRODUCT_NAME: Waylogue
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Waylogue

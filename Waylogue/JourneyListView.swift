@@ -7,9 +7,16 @@ struct JourneyListView: View {
 
     @EnvironmentObject private var model: AppModel
 
+    var cityID: JourneyCityID?
+
+    private var journeys: [Journey] {
+        guard let cityID else { return model.journeys }
+        return model.journeys.filter { GlobalAtlas.identity(for: $0) == cityID }
+    }
+
     var body: some View {
         Group {
-            if model.journeys.isEmpty {
+            if journeys.isEmpty {
                 ContentUnavailableView(
                     copy.home.journey,
                     systemImage: "suitcase.rolling",
@@ -17,16 +24,17 @@ struct JourneyListView: View {
                 )
                 .foregroundStyle(AppTheme.primaryText)
             } else {
-                List(model.journeys) { journey in
-                    NavigationLink {
-                        JourneyDetailView(journeyID: journey.id)
-                    } label: {
+                List(journeys) { journey in
+                    NavigationLink(value: journey.id) {
                         JourneyRow(journey: journey)
                     }
                     .listRowBackground(AppTheme.surface)
                 }
                 .scrollContentBackground(.hidden)
             }
+        }
+        .navigationDestination(for: Journey.ID.self) { id in
+            JourneyDetailView(journeyID: id)
         }
     }
 }
@@ -58,17 +66,17 @@ private struct JourneyRow: View {
                     .font(.headline)
                     .foregroundStyle(AppTheme.primaryText)
 
-                Label(journey.destination, systemImage: "mappin.and.ellipse")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
+                if journey.customTitle != nil {
+                    Label(journey.placeName, systemImage: "mappin.and.ellipse")
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.secondaryText)
 
-                Text(
-                    journey.startDate.formatted(date: .abbreviated, time: .omitted)
-                    + " – "
-                    + journey.endDate.formatted(date: .abbreviated, time: .omitted)
-                )
-                .font(.caption)
-                .foregroundStyle(AppTheme.secondaryText)
+                    if let dates = journey.dateText {
+                        Text(dates)
+                            .font(.caption)
+                            .foregroundStyle(AppTheme.secondaryText)
+                    }
+                }
             }
         }
         .padding(.vertical, 6)

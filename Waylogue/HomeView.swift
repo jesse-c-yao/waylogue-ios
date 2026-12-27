@@ -1,5 +1,4 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 enum HomeMode: String, CaseIterable, Identifiable {
     case earth
@@ -13,21 +12,17 @@ struct HomeView: View {
 
     @EnvironmentObject private var model: AppModel
     @State private var mode: HomeMode = .earth
+    @State private var isShowingProfile = false
     @State private var isCreatingJourney = false
-    @State private var isExporting = false
-    @State private var isImporting = false
-    @State private var exportDocument = WaylogueArchiveDocument(data: Data())
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Picker("View", selection: $mode) {
-                    Text(copy.home.earth).tag(HomeMode.earth)
-                    Text(copy.home.journey).tag(HomeMode.journey)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
-                .padding(.bottom, 12)
+                HomeModeSwitch(mode: $mode, earth: copy.home.earth, journey: copy.home.journey)
+                    .frame(maxWidth: .infinity)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal)
+                    .padding(.bottom, 12)
 
                 Group {
                     switch mode {
@@ -43,20 +38,8 @@ struct HomeView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Menu {
-                        Button {
-                            exportAtlas()
-                        } label: {
-                            Label("Export Atlas", systemImage: "square.and.arrow.up")
-                        }
-
-                        Button {
-                            isImporting = true
-                        } label: {
-                            Label("Import Atlas", systemImage: "square.and.arrow.down")
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
+                    Button(action: showProfile) {
+                        profileLabel
                     }
                 }
 
@@ -70,29 +53,11 @@ struct HomeView: View {
                     .accessibilityLabel("Create journey")
                 }
             }
-            .sheet(isPresented: $isCreatingJourney) {
-                JourneyEditorView { journey in
-                    Task {
-                        await model.add(journey)
-                    }
-                }
+            .sheet(isPresented: $isShowingProfile) {
+                ProfileView(profile: model.profile)
             }
-            .fileExporter(
-                isPresented: $isExporting,
-                document: exportDocument,
-                contentType: .json,
-                defaultFilename: "waylogue-atlas"
-            ) { result in
-                if case let .failure(error) = result {
-                    model.errorMessage = error.localizedDescription
-                }
-            }
-            .fileImporter(
-                isPresented: $isImporting,
-                allowedContentTypes: [.json],
-                allowsMultipleSelection: false
-            ) { result in
-                importAtlas(result)
+            .fullScreenCover(isPresented: $isCreatingJourney) {
+                JourneyEditorView()
             }
             .alert(
                 "Unable to load journeys",
@@ -111,36 +76,198 @@ struct HomeView: View {
         .tint(AppTheme.accent)
     }
 
-    private func exportAtlas() {
-        Task {
-            guard let data = await model.exportArchive() else {
-                return
+    private var profileLabel: some View {
+        let name = model.profile.displayName ?? ""
+        let fallback = AppCopyProvider.currentLanguageCode == "zh" ? "个人资料" : "Profile"
+        let initials = name.split(whereSeparator: { $0.isWhitespace }).prefix(2).compactMap { $0.first }
+        return HStack(spacing: 7) {
+            ZStack {
+                Circle().fill(AppTheme.accent.opacity(0.18))
+                if initials.isEmpty {
+                    Image(systemName: "person.fill").font(.caption)
+                } else {
+                    Text(String(initials).uppercased()).font(.caption.bold()).minimumScaleFactor(0.65)
+                }
             }
-
-            exportDocument = WaylogueArchiveDocument(data: data)
-            isExporting = true
+            .frame(width: 28, height: 28)
+            .foregroundStyle(AppTheme.accent)
+            .accessibilityHidden(true)
+            Text(name.isEmpty ? fallback : name)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AppTheme.primaryText)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: 142, alignment: .leading)
+                .fixedSize(horizontal: true, vertical: false)
         }
+        .accessibilityLabel(name.isEmpty ? fallback : fallback + ", " + name)
     }
 
-    private func importAtlas(_ result: Result<[URL], Error>) {
-        Task {
-            do {
-                guard let url = try result.get().first else {
-                    return
-                }
+    private func showProfile() {
+        isShowingProfile = true
+    }
+}
 
-                let accessed = url.startAccessingSecurityScopedResource()
-                defer {
-                    if accessed {
-                        url.stopAccessingSecurityScopedResource()
+// Keep the two title colors local to this control, independent of the system theme.
+private struct HomeModeSwitch: UIViewRepresentable {
+    @Binding var mode: HomeMode
+    let earth: String
+    let journey: String
+
+    func makeUIView(context: Context) -> UISegmentedControl {
+        let control = UISegmentedControl(items: [earth, journey])
+        control.backgroundColor = UIColor(AppTheme.surface)
+        control.selectedSegmentTintColor = .white
+        control.setTitleTextAttributes([.foregroundColor: UIColor(AppTheme.primaryText)], for: .normal)
+        control.setTitleTextAttributes([.foregroundColor: UIColor(AppTheme.background)], for: .selected)
+        control.addAction(UIAction { action in
+            guard let sender = action.sender as? UISegmentedControl else { return }
+            mode = sender.selectedSegmentIndex == 0 ? .earth : .journey
+        }, for: .valueChanged)
+        return control
+    }
+
+    func updateUIView(_ control: UISegmentedControl, context: Context) {
+        control.selectedSegmentIndex = mode == .earth ? 0 : 1
+    }
+}
+
+private struct ProfileView: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft: LocalProfile
+    @State private var selectedMember: LocalMember?
+    @State private var choosingCity = false
+    @State private var choosingCountry = false
+    @State private var saveFailed = false
+    private let zh = AppCopyProvider.currentLanguageCode == "zh"
+
+    init(profile: LocalProfile) {
+        _draft = State(initialValue: profile)
+
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section(zh ? "显示名称（选填）" : "Display name (optional)") {
+                    TextField(zh ? "显示名称" : "Display name", text: Binding(
+                        get: { draft.displayName ?? "" }, set: { draft.displayName = $0 }
+                    ))
+                    .textContentType(.nickname)
+                }
+                Section {
+                    Button {
+                        choosingCountry = true
+                    } label: {
+                        LabeledContent(zh ? "本国" : "Home country", value: draft.homeCountry.localized.name)
+                    }
+                    Button {
+                        choosingCity = true
+                    } label: {
+                        LabeledContent(zh ? "家乡城市（选填）" : "Home city (optional)",
+                                       value: draft.homeCity?.displayName ?? (zh ? "未设置" : "Not set"))
+                    }
+                    .disabled(GlobalAtlas.cities(in: draft.homeCountry.alpha2).isEmpty)
+                    if draft.homeCityID != nil {
+                        Button(zh ? "清除家乡城市" : "Clear home city") { draft.homeCityID = nil }
                     }
                 }
-
-                let data = try Data(contentsOf: url)
-                _ = await model.importArchive(data)
-            } catch {
-                model.errorMessage = error.localizedDescription
+                Section(zh ? "个人 ID" : "Profile ID") {
+                    Text(draft.id.uuidString).font(.caption.monospaced()).textSelection(.enabled)
+                }
+                Section(zh ? "成员" : "Members") {
+                    ForEach(draft.members) { member in
+                        Button { selectedMember = member } label: {
+                            LabeledContent(member.name, value: member.relationship ?? (zh ? "关系未设置" : "Relationship not set"))
+                        }
+                    }
+                    Button { selectedMember = LocalMember(name: "") } label: {
+                        Label(zh ? "添加成员" : "Add member", systemImage: "person.badge.plus")
+                    }
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(AppTheme.background.ignoresSafeArea())
+            .navigationTitle(zh ? "个人资料" : "Profile")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(zh ? "取消" : "Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(zh ? "保存" : "Save") {
+                        let name = draft.displayName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                        draft.displayName = name.isEmpty ? nil : name
+                        draft.familyMembers = draft.members.map(\.name)
+                        do {
+                            try model.saveProfile(draft)
+                            dismiss()
+                        } catch {
+                            saveFailed = true
+                        }
+                    }
+                }
+            }
+            .preferredColorScheme(.dark)
+            .tint(AppTheme.accent)
+            .sheet(item: $selectedMember) { member in
+                MemberEditor(member: member) { updated in
+                    if let index = draft.members.firstIndex(where: { $0.id == updated.id }) {
+                        draft.members[index] = updated
+                    } else { draft.members.append(updated) }
+                    selectedMember = nil
+                }
+            }
+            .sheet(isPresented: $choosingCity) {
+                CityPicker(country: draft.homeCountry.alpha2, allowsCustomEntry: false) { city, _ in
+                    draft.homeCityID = city?.id
+                    choosingCity = false
+                }
+            }
+            .sheet(isPresented: $choosingCountry) {
+                LocationPickerView(maxZoom: 11) { draft.homeCountry = $0 }
+            }
+            .alert(zh ? "无法保存资料" : "Unable to save profile", isPresented: $saveFailed) {
+                Button(zh ? "好" : "OK", role: .cancel) {}
             }
         }
+    }
+}
+
+private struct MemberEditor: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var member: LocalMember
+    let onSave: (LocalMember) -> Void
+    private let zh = AppCopyProvider.currentLanguageCode == "zh"
+
+    init(member: LocalMember, onSave: @escaping (LocalMember) -> Void) {
+        _member = State(initialValue: member)
+        self.onSave = onSave
+    }
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField(zh ? "姓名" : "Name", text: $member.name)
+                TextField(zh ? "与我的关系" : "Relationship to me", text: Binding(
+                    get: { member.relationship ?? "" }, set: { member.relationship = $0 }))
+                LabeledContent("ID", value: member.id.uuidString).font(.caption.monospaced())
+            }
+            .scrollContentBackground(.hidden)
+            .background(AppTheme.background.ignoresSafeArea())
+            .navigationTitle(zh ? "成员" : "Member")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(zh ? "取消" : "Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(zh ? "保存" : "Save") {
+                        member.name = member.name.trimmingCharacters(in: .whitespacesAndNewlines)
+                        member.relationship = member.relationship?.trimmingCharacters(in: .whitespacesAndNewlines)
+                        onSave(member)
+                    }.disabled(member.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+                               (member.relationship ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }.preferredColorScheme(.dark).tint(AppTheme.accent)
     }
 }

@@ -1,39 +1,67 @@
 # Waylogue iOS
 
-This repository contains the native iOS implementation of Waylogue.
+SwiftUI travel atlas for recording journeys.
 
-## Technical Direction
+## Maps
 
-- Build the application using SwiftUI.
-- Use the Mapbox Maps SDK for the interactive globe overview and journey
-  overlays.
-- Use MapKit for country-level maps, city highlights, and geographic context.
-- Consume journey data from device-local persistence; Mapbox basemap tiles need
-  a network connection unless the user has downloaded offline regions.
+The globe uses Mapbox Maps and country boundaries. It displays country names and
+visited-country fills. Set `MAPBOX_PUBLIC_TOKEN` in the ignored
+`Config/Mapbox.local.xcconfig` using the example file as a template.
 
-Detailed project structure, deployment targets, and implementation conventions
-will be added as the iOS application is developed.
+Tapping a country or the home-country shortcut fits its outline on the globe.
+The camera uses bundled country polygons and falls back to Mapbox country tiles
+for small countries without an offline outline. Each city flag previews its latest visit. Tap the preview to open the city’s
+Journey list, then select a visit for details. A blue home-city flag can also
+show an empty state. The standalone country
+map remains in the source for reuse.
 
-## Module boundaries
+The journey editor lets users select a city for any country with available
+points or enter a city manually. Existing records are matched by city ID or
+an unambiguous name. Unmatched entries are geocoded for display using Mapbox
+Search when a token and network connection are available. Coordinates from
+that lookup are kept in memory.
 
-- `Waylogue/` contains the application shell, screens, and product-specific
-  adaptation of app data.
-- `Packages/WaylogueData/` contains the local Journey persistence model.
-- `Packages/WaylogueGeography/` contains offline country lookup and bundled
-  Natural Earth data for country-level maps and location selection. Earth view
-  rendering is provided by the Mapbox Maps SDK.
+## Country atlas data
 
-Set `MAPBOX_PUBLIC_TOKEN` in `Config/Mapbox.local.xcconfig` to load the Mapbox
-basemap. Copy `Config/Mapbox.local.xcconfig.example` as a starting point. Use a
-public `pk.` token and keep it out of source control; the local config file is
-ignored by Git.
+City points are derived from [GeoNames](https://www.geonames.org/), distributed
+under the [CC BY license](https://www.geonames.org/export/). The generator
+selects city-scale administrative seats and larger populated places from
+`cities5000`. For China it selects capital, first-order and second-order
+administrative seats. Classification varies by country and the result is not
+an exhaustive register of cities. Some points may represent administrative
+seats rather than legally defined cities.
 
-The Earth screen uses the Mapbox Standard style in globe projection. The
-country detail page also uses the Mapbox SDK, with local geography data layered
-over the basemap for region boundaries and visit status. The geography package
-also supports country hit-testing and location selection. The previous
-RealityKit sphere, custom globe texture renderer, and procedural space backdrop
-have been removed.
+Country and region outlines are derived from [Natural Earth](https://www.naturalearthdata.com/),
+which provides [public-domain data](https://www.naturalearthdata.com/about/terms-of-use/).
+The source scales are 1:110m for countries and 1:50m for regions. Coverage of
+regions and small countries is incomplete. The map reports missing boundaries
+or points. The initial view frames the main landmass and nearby islands.
+These datasets do not constitute an official map approval.
 
-Mapbox offline packs can cover selected regions and zoom ranges. The globe's
-full-detail world basemap is not bundled with the app.
+To regenerate the bundled data, download GeoNames `cities5000.zip` from
+[the GeoNames export](https://download.geonames.org/export/dump/) and Natural
+Earth `ne_110m_admin_0_countries.geojson` and
+`ne_50m_admin_1_states_provinces.geojson` from the
+[Natural Earth vector repository](https://github.com/nvkelso/natural-earth-vector/tree/master/geojson).
+Then run
+
+```bash
+python3 Tools/GlobalAtlas/generate.py --cities /path/to/cities5000.zip \
+  --countries /path/to/ne_110m_admin_0_countries.geojson \
+  --regions /path/to/ne_50m_admin_1_states_provinces.geojson
+```
+
+## Project
+
+- `Waylogue/` contains the app and map views.
+- `Packages/WaylogueData/` contains the journey model and local persistence.
+- `project.yml` defines the Xcode project. Run `xcodegen generate` after adding
+  source files or changing dependencies.
+
+## Verification
+
+```bash
+swift test --package-path Packages/WaylogueData
+xcodebuild -project Waylogue.xcodeproj -scheme Waylogue \
+  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+```

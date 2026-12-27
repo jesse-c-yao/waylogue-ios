@@ -1,4 +1,4 @@
-import MapKit
+import MapboxMaps
 import SwiftUI
 import UIKit
 import WaylogueData
@@ -49,59 +49,51 @@ struct JourneyDetailView: View {
                         .foregroundStyle(AppTheme.primaryText)
 
                     Label(
-                        journey.destination,
+                        journey.placeName,
                         systemImage: "mappin.and.ellipse"
                     )
                     .font(.headline)
                     .foregroundStyle(AppTheme.accent)
                 }
 
-                if let coordinate = coordinate(for: journey) {
-                    Map(
-                        initialPosition: .region(
-                            MKCoordinateRegion(
-                                center: coordinate,
-                                span: MKCoordinateSpan(
-                                    latitudeDelta: 4,
-                                    longitudeDelta: 4
-                                )
-                            )
-                        )
-                    ) {
-                        Marker(journey.title, coordinate: coordinate)
-                            .tint(AppTheme.accent)
-                    }
-                    .frame(height: 190)
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                    .allowsHitTesting(false)
+                if WaylogueMapStyle.hasToken {
+                    CityJourneyMapPreview(journey: journey)
                 }
 
-                HStack(spacing: 14) {
-                    detailCard(
-                        title: "From",
-                        value: journey.startDate.formatted(
-                            date: .abbreviated,
-                            time: .omitted
-                        )
-                    )
-                    detailCard(
-                        title: "To",
-                        value: journey.endDate.formatted(
-                            date: .abbreviated,
-                            time: .omitted
-                        )
-                    )
+                let zh = AppCopyProvider.currentLanguageCode == "zh"
+                if journey.startDate != nil || journey.endDate != nil {
+                    HStack(spacing: 14) {
+                        if let start = journey.startDate {
+                            detailCard(title: zh ? "开始" : "From", value: start.description)
+                        }
+                        if let end = journey.endDate {
+                            detailCard(title: zh ? "结束" : "To", value: end.description)
+                        }
+                    }
+                }
+
+                if let duration = journey.durationLabel {
+                    detailCard(title: zh ? "时长" : "Duration", value: duration)
                 }
 
                 if !journey.companions.isEmpty {
                     detailSection(
-                        title: "Companions",
+                        title: zh ? "同行人" : "Companions",
                         body: journey.companions.joined(separator: ", ")
                     )
                 }
 
                 if !journey.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    detailSection(title: "Notes", body: journey.notes)
+                    detailSection(title: zh ? "备注" : "Notes", body: journey.notes)
+                }
+                if let article = journey.article, !article.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    detailSection(title: zh ? "文章" : "Article", body: article)
+                }
+                if let photos = journey.photoIDs, !photos.isEmpty {
+                    detailCard(title: zh ? "照片" : "Photos", value: String(photos.count))
+                }
+                if let videos = journey.videoIDs, !videos.isEmpty {
+                    detailCard(title: zh ? "视频" : "Videos", value: String(videos.count))
                 }
             }
             .padding()
@@ -124,12 +116,8 @@ struct JourneyDetailView: View {
                 .tint(AppTheme.danger)
             }
         }
-        .sheet(isPresented: $isEditing) {
-            JourneyEditorView(journey: journey) { updated in
-                Task {
-                    await model.update(updated)
-                }
-            }
+        .fullScreenCover(isPresented: $isEditing) {
+            JourneyEditorView(journey: journey)
         }
         .confirmationDialog(
             "Delete this journey?",
@@ -179,17 +167,44 @@ struct JourneyDetailView: View {
         .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
-    private func coordinate(
-        for journey: Journey
-    ) -> CLLocationCoordinate2D? {
-        guard let latitude = journey.latitude,
-              let longitude = journey.longitude else {
-            return nil
-        }
+}
 
-        return CLLocationCoordinate2D(
-            latitude: latitude,
-            longitude: longitude
-        )
+private struct CityJourneyMapPreview: View {
+    let journey: Journey
+    @State private var coordinate: CLLocationCoordinate2D?
+
+    var body: some View {
+        Group {
+            if let coordinate {
+                Map(initialViewport: .camera(center: coordinate, zoom: 8)) {
+                    MapViewAnnotation(coordinate: coordinate) {
+                        Image(systemName: "mappin.circle.fill")
+                            .font(.title)
+                            .foregroundStyle(AppTheme.accent)
+                    }
+                }
+                .cameraBounds(CameraBoundsOptions(maxZoom: 10.5))
+                .mapStyle(.standard(
+                    showPointOfInterestLabels: false,
+                    showTransitLabels: false,
+                    showPlaceLabels: false,
+                    showRoadLabels: false,
+                    showPedestrianRoads: false
+                ))
+                .frame(height: 190)
+                .clipShape(RoundedRectangle(cornerRadius: 20))
+                .allowsHitTesting(false)
+            }
+        }
+        .task(id: journey) {
+            if let city = GlobalAtlas.city(for: journey) {
+                coordinate = city.coordinate
+            } else if let country = journey.countryCode {
+                coordinate = await CityLocator.coordinate(
+                    city: journey.destination, countryCode: country,
+                    countryCodeAlpha2: journey.countryCodeAlpha2
+                )
+            }
+        }
     }
 }
