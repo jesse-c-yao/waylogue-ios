@@ -1,5 +1,53 @@
 import Foundation
 
+/// Locale override used for display names. The app sets this at startup so
+/// generated titles and place names follow the selected UI language.
+public enum AppLocale {
+    public static var languageCode: String = Locale.current.language.languageCode?.identifier ?? "en"
+}
+
+public struct JourneyStop: Codable, Hashable, Identifiable, Sendable {
+    public let id: UUID
+    public var countryCode: String
+    public var countryCodeAlpha2: String
+    public var cityCode: String?
+    public var destination: String
+
+    public init(
+        id: UUID = UUID(),
+        countryCode: String,
+        countryCodeAlpha2: String,
+        cityCode: String? = nil,
+        destination: String
+    ) {
+        self.id = id
+        self.countryCode = countryCode
+        self.countryCodeAlpha2 = countryCodeAlpha2
+        self.cityCode = cityCode
+        self.destination = destination
+    }
+
+    public var countryName: String? {
+        Locale(identifier: AppLocale.languageCode).localizedString(forRegionCode: countryCodeAlpha2) ?? countryCode
+    }
+
+    public var cityLabel: String? {
+        let city = destination.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !city.isEmpty else { return nil }
+        if let countryName, city.localizedCaseInsensitiveCompare(countryName) == .orderedSame { return nil }
+        if countryCodeAlpha2 == "SG" || countryCode == "SGP" { return nil }
+        return city
+    }
+
+    public var placeName: String {
+        let city = destination.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let countryName, !countryName.isEmpty else { return city }
+        if countryCodeAlpha2 == "SG" || countryCode == "SGP" || city.isEmpty ||
+            city.localizedCaseInsensitiveCompare(countryName) == .orderedSame { return countryName }
+        return countryName + " – " + city
+    }
+}
+
 public struct Journey: Codable, Hashable, Identifiable, Sendable {
     public let id: UUID
     // Version 1 always stored a title. Treat it as authored, even if it resembles a generated one.
@@ -11,7 +59,8 @@ public struct Journey: Codable, Hashable, Identifiable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case id, customTitle = "title", destination, startDate, endDate, companions, notes, article
-        case coverImageData, photoIDs, videoIDs, countryCode, countryCodeAlpha2, cityCode, createdAt
+        case coverImageData, photoIDs, videoIDs, photoAlbumIDs, videoAlbumIDs
+        case countryCode, countryCodeAlpha2, cityCode, stops, createdAt
     }
     public var destination: String
     public var startDate: JourneyDay?
@@ -21,10 +70,13 @@ public struct Journey: Codable, Hashable, Identifiable, Sendable {
     public var article: String?
     public var photoIDs: [String]?
     public var videoIDs: [String]?
+    public var photoAlbumIDs: [String]?
+    public var videoAlbumIDs: [String]?
     public var coverImageData: Data?
     public var countryCode: String?
     public var countryCodeAlpha2: String?
     public var cityCode: String?
+    public var stops: [JourneyStop]?
     public var createdAt: Date
 
     public init(
@@ -38,10 +90,13 @@ public struct Journey: Codable, Hashable, Identifiable, Sendable {
         article: String? = nil,
         photoIDs: [String]? = nil,
         videoIDs: [String]? = nil,
+        photoAlbumIDs: [String]? = nil,
+        videoAlbumIDs: [String]? = nil,
         coverImageData: Data? = nil,
         countryCode: String? = nil,
         countryCodeAlpha2: String? = nil,
         cityCode: String? = nil,
+        stops: [JourneyStop]? = nil,
         createdAt: Date = Date()
     ) {
         self.id = id
@@ -54,23 +109,35 @@ public struct Journey: Codable, Hashable, Identifiable, Sendable {
         self.article = article
         self.photoIDs = photoIDs
         self.videoIDs = videoIDs
+        self.photoAlbumIDs = photoAlbumIDs
+        self.videoAlbumIDs = videoAlbumIDs
         self.coverImageData = coverImageData
         self.countryCode = countryCode
         self.countryCodeAlpha2 = countryCodeAlpha2
         self.cityCode = cityCode
+        self.stops = stops
         self.createdAt = createdAt
     }
 
     public var countryName: String? {
-        countryCodeAlpha2.flatMap { Locale.current.localizedString(forRegionCode: $0) } ?? countryCode
+        countryCodeAlpha2.flatMap {
+            Locale(identifier: AppLocale.languageCode).localizedString(forRegionCode: $0)
+        } ?? countryCode
+    }
+
+    public var resolvedStops: [JourneyStop] {
+        if let stops, !stops.isEmpty { return stops }
+        guard let countryCode, !countryCode.isEmpty else { return [] }
+        return [JourneyStop(countryCode: countryCode, countryCodeAlpha2: countryCodeAlpha2 ?? "",
+                            cityCode: cityCode, destination: destination)]
     }
 
     public var placeName: String {
-        let city = destination.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let countryName, !countryName.isEmpty else { return city }
-        if countryCodeAlpha2 == "SG" || countryCode == "SGP" || city.isEmpty ||
-            city.localizedCaseInsensitiveCompare(countryName) == .orderedSame { return countryName }
-        return countryName + " – " + city
+        let stops = resolvedStops
+        guard !stops.isEmpty else {
+            return destination.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return stops.map(\.placeName).joined(separator: " · ")
     }
 
     public var dateText: String? {
@@ -83,7 +150,24 @@ public struct Journey: Codable, Hashable, Identifiable, Sendable {
     }
 
     public var automaticTitle: String {
-        [placeName, dateText].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " – ")
+        let stops = resolvedStops
+        var body: String
+        if stops.isEmpty {
+            body = destination.trimmingCharacters(in: .whitespacesAndNewlines)
+        } else {
+            let countryKeys = Set(stops.map { $0.countryCodeAlpha2.isEmpty ? $0.countryCode : $0.countryCodeAlpha2 })
+            if countryKeys.count <= 1 {
+                body = stops.first?.countryName ?? stops.first?.countryCode ?? ""
+            } else {
+                var parts = stops.map { $0.countryName ?? $0.countryCode }
+                if let city = stops.last?.cityLabel {
+                    parts.append(city)
+                }
+                body = parts.joined(separator: " -> ")
+            }
+        }
+        guard let start = startDate?.description, !start.isEmpty else { return body }
+        return start + ", " + body
     }
 
     /// Prefer a known visit day over an undated entry. Creation time breaks ties.
@@ -116,8 +200,10 @@ public struct Journey: Codable, Hashable, Identifiable, Sendable {
     }
 
     public var hasLocation: Bool {
-        guard let countryCode, !countryCode.isEmpty else { return false }
-        return !destination.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let stops = resolvedStops
+        return !stops.isEmpty && stops.allSatisfy {
+            !$0.countryCode.isEmpty && !$0.destination.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
     }
 }
 

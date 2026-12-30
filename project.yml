@@ -29,6 +29,12 @@ targets:
       path: Config/Generated-Info.plist
       properties:
         MBXAccessToken: $(MAPBOX_PUBLIC_TOKEN)
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSPhotoLibraryUsageDescription: Waylogue 需要访问你的相册以关联照片和视频。
+        NSPhotoLibraryAddUsageDescription: Waylogue 需要创建相册以整理旅程媒体。
     configFiles:
       Debug: Config/Mapbox.local.xcconfig
       Release: Config/Mapbox.local.xcconfig

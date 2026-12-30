@@ -20,5 +20,15 @@
 	<string>1</string>
 	<key>MBXAccessToken</key>
 	<string>$(MAPBOX_PUBLIC_TOKEN)</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Waylogue 需要创建相册以整理旅程媒体。</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Waylogue 需要访问你的相册以关联照片和视频。</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
 </dict>
 </plist>

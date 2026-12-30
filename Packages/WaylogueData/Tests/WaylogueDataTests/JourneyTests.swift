@@ -15,7 +15,7 @@ struct JourneyTests {
         trip.countryCode = "JPN"
         #expect(trip.hasLocation)
         #expect(trip.startDate == nil && trip.endDate == nil)
-        #expect(trip.title == "JPN – Tokyo")
+        #expect(trip.title == "JPN")
         trip.destination = "   "
         #expect(!trip.hasLocation)
     }
@@ -27,7 +27,7 @@ struct JourneyTests {
         #expect(trip.title == country)
         trip.destination = "新加坡"
         trip.endDate = try day("2026-02-01")
-        #expect(trip.title == country + " – 2026-02-01")
+        #expect(trip.title == country)
     }
 
     @Test("Automatic titles track dates and places until renamed")
@@ -35,13 +35,13 @@ struct JourneyTests {
         var trip = Journey(destination: "Tokyo", countryCode: "JPN")
         let id = trip.id
         trip.startDate = try day("2024-02-29")
-        #expect(trip.title == "JPN – Tokyo – 2024-02-29")
+        #expect(trip.title == "2024-02-29, JPN")
         trip.endDate = trip.startDate
         #expect(trip.dateText == "2024-02-29")
         trip.endDate = try day("2024-03-01")
         trip.destination = "Kyoto"
         trip = try JSONDecoder().decode(Journey.self, from: JSONEncoder().encode(trip))
-        #expect(trip.title == "JPN – Kyoto – 2024-02-29 – 2024-03-01")
+        #expect(trip.title == "2024-02-29, JPN")
         trip.title = "My spring trip"
         trip = try JSONDecoder().decode(Journey.self, from: JSONEncoder().encode(trip))
         trip.destination = "Osaka"
@@ -49,7 +49,7 @@ struct JourneyTests {
         #expect(trip.title == "My spring trip")
         #expect(trip.id == id)
         trip.customTitle = nil
-        #expect(trip.title == "JPN – Osaka – 2024-03-01")
+        #expect(trip.title == "JPN")
     }
 
     @Test("Day values round-trip without time zones and validate calendar order")

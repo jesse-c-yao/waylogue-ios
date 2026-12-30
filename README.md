@@ -31,6 +31,10 @@ administrative seats. Classification varies by country and the result is not
 an exhaustive register of cities. Some points may represent administrative
 seats rather than legally defined cities.
 
+Each city point is also tagged with its Natural Earth admin-1 province where a
+matching region exists, so the profile can offer a country → province → city
+picker. Countries without admin-1 coverage fall back to country → city.
+
 Country and region outlines are derived from [Natural Earth](https://www.naturalearthdata.com/),
 which provides [public-domain data](https://www.naturalearthdata.com/about/terms-of-use/).
 The source scales are 1:110m for countries and 1:50m for regions. Coverage of

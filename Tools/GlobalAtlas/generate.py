@@ -5,6 +5,12 @@ import json
 import pathlib
 import zipfile
 
+try:
+    from tag_provinces import load_regions, tag
+except ImportError:
+    load_regions = None
+    tag = None
+
 parser = argparse.ArgumentParser()
 parser.add_argument("--cities", required=True, help="GeoNames cities5000.zip")
 parser.add_argument("--countries", required=True, help="Natural Earth admin 0 countries GeoJSON")
@@ -48,6 +54,9 @@ for row in rows:
     cities.append(dict(id="gn:" + fields[0], country=country, name=fields[1], names=names,
                        rank=population, lon=float(fields[5]), lat=float(fields[4])))
 cities.sort(key=lambda x: (x["country"], -x["rank"], x["id"]))
+if load_regions is not None and tag is not None:
+    tagged = tag(cities, load_regions(args.regions))
+    print(f"tagged {tagged} city provinces")
 write(root / "Waylogue" / "Resources" / "global-cities.json", cities)
 
 def coordinates(value):

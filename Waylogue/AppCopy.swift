@@ -38,8 +38,9 @@ struct AppCopy {
 }
 
 enum AppCopyProvider {
-    static let currentLanguageCode =
-        Locale.preferredLanguages.first?.hasPrefix("zh") == true ? "zh" : "en"
+    // Temporarily pinned to Chinese. Restore locale detection when English copy is ready:
+    // Locale.preferredLanguages.first?.hasPrefix("zh") == true ? "zh" : "en"
+    static let currentLanguageCode = "zh"
 
     static let current: AppCopy = {
         let resourceName = currentLanguageCode == "zh" ? "zh-CN" : "en-US"

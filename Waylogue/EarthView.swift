@@ -4,6 +4,7 @@ import WaylogueData
 
 struct EarthView: View {
     private let copy = AppCopyProvider.current.waylogue
+    private var isChinese: Bool { AppCopyProvider.currentLanguageCode == "zh" }
 
     @EnvironmentObject private var model: AppModel
     @State private var globePins: [GlobePin] = []
@@ -16,8 +17,9 @@ struct EarthView: View {
         bearing: 0,
         pitch: 0
     )
-    @State private var showStorageInfo = false
+    @State private var showImportantNotes = false
     @State private var focusRequest = 0
+    @Binding var selectedCountry: MapCountry?
     @State private var selectedCity: GlobePin?
 
     var body: some View {
@@ -42,21 +44,21 @@ struct EarthView: View {
                 .allowsHitTesting(false)
             }
         }
-        .overlay(alignment: .bottom) {
-            Button { showStorageInfo = true } label: {
-                Label(AppCopyProvider.currentLanguageCode == "zh" ? "重要信息" : "Important information", systemImage: "info.circle")
-                    .font(.caption.weight(.medium))
-                    .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(.regularMaterial, in: Capsule())
+        .overlay(alignment: .bottomTrailing) {
+            Button { showImportantNotes = true } label: {
+                Image(systemName: "exclamationmark.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .padding(10)
+                    .background(.regularMaterial, in: Circle())
             }
-            .padding(.bottom, 10)
+            .accessibilityLabel(isChinese ? "重要信息" : "Important notes")
+            .padding()
         }
-        .alert(AppCopyProvider.currentLanguageCode == "zh" ? "重要信息" : "Important information", isPresented: $showStorageInfo) {
-            Button(AppCopyProvider.currentLanguageCode == "zh" ? "好" : "OK", role: .cancel) {}
-        } message: {
-            Text(AppCopyProvider.currentLanguageCode == "zh" ? "个人资料和旅程保存在此设备上。删除并重新安装 Waylogue 可能导致数据丢失。" : "Your profile and journeys are stored on this device. Deleting and reinstalling Waylogue may cause you to lose them.")
+        .sheet(isPresented: $showImportantNotes) {
+            ImportantNotesSheet()
         }
-        .background(AppTheme.background.ignoresSafeArea())
+        .background(StarryBackground())
         .task(id: PinInput(journeys: model.journeys, home: model.profile.homeCity)) {
             let input = PinInput(journeys: model.journeys, home: model.profile.homeCity)
             let coordinates = await CityLocator.coordinates(for: input.journeys)
@@ -64,8 +66,15 @@ struct EarthView: View {
             globePins = input.pins(homeCountry: model.profile.homeCountry.id, coordinates: coordinates)
             flagRevision += 1
         }
-        .sheet(item: $selectedCity) { pin in
-            CityPreviewSheet(pin: pin)
+        .overlay(alignment: .bottom) {
+            if let pin = selectedCity {
+                CityQuickCard(pin: pin) {
+                    withAnimation(.spring()) { selectedCity = nil }
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 56)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
     }
 
@@ -75,7 +84,11 @@ struct EarthView: View {
                 StyleProjection(name: .globe)
 
                 CountrySource()
-                CountrySelectionLayer(visits: CountryVisits(home: model.profile.homeCountry.id, codes: model.journeys.compactMap(\.countryCode))) { country in
+                CountrySelectionLayer(
+                    visits: CountryVisits(home: model.profile.homeCountry.id, codes: model.journeys.compactMap(\.countryCode)),
+                    selected: selectedCountry?.id
+                ) { country in
+                    selectedCountry = country
                     if let map = proxy.map { focus(country, on: map) }
                 }
                 EarthCountryLabels()
@@ -108,8 +121,13 @@ struct EarthView: View {
                 showAdminBoundaries: false,
                 showHdRoads: false
             ))
+            .ornamentOptions(OrnamentOptions(
+                logo: .init(margins: .init(x: -10000, y: 0)),
+                attributionButton: .init(margins: .init(x: -10000, y: 0))
+            ))
             .overlay(alignment: .top) {
                 journeyLegend {
+                    selectedCountry = model.profile.homeCountry
                     if let map = proxy.map { focus(model.profile.homeCountry, on: map) }
                 }
                 .padding(.horizontal, 16)
@@ -128,8 +146,12 @@ struct EarthView: View {
     }
 
     private func openPin(_ pin: GlobePin) {
-        focusRequest += 1
-        selectedCity = pin
+        withAnimation(.spring()) {
+            selectedCity = pin
+        }
+        withViewportAnimation(.fly(duration: 0.8)) {
+            viewport = .camera(center: pin.coordinate, zoom: 5, bearing: 0, pitch: 0)
+        }
     }
 
     private func focus(_ country: MapCountry, on map: MapboxMap) {
@@ -332,19 +354,13 @@ struct EarthView: View {
         return HStack(spacing: 10) {
             Button(action: onHome) {
                 legendItem(
-                    color: Color(red: 0.95, green: 0.67, blue: 0.31),
-                    text: isChinese ? "本国" : "Home country"
+                    color: Color(uiColor: WaylogueMapStyle.homeBlue),
+                    text: isChinese ? "家" : "Home"
                 )
             }
             .buttonStyle(.plain)
             .allowsHitTesting(true)
             legendItem(color: green, text: isChinese ? "去过" : "Visited")
-            if model.profile.homeCity != nil {
-                HStack(spacing: 4) {
-                    flag(isHome: true)
-                    Text(isChinese ? "家乡" : "Home city")
-                }
-            }
             HStack(spacing: 4) {
                 flag(isHome: false)
                 Text(AppCopyProvider.currentLanguageCode == "zh" ? "旅程" : "Journey")
@@ -396,6 +412,120 @@ private struct GlobePin: Identifiable {
     let title: String
     let isHome: Bool
     var countryCode: String { id.country }
+}
+
+private struct CityQuickCard: View {
+    @EnvironmentObject private var model: AppModel
+    let pin: GlobePin
+    let onClose: () -> Void
+    private let zh = AppCopyProvider.currentLanguageCode == "zh"
+
+    private var visits: [Journey] {
+        model.journeys.filter { GlobalAtlas.identity(for: $0) == pin.id }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label(pin.title, systemImage: pin.isHome ? "house.fill" : "flag.fill")
+                    .font(.headline)
+                    .foregroundStyle(Color(white: 0.10))
+                Spacer()
+                Button(action: onClose) {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(Color(white: 0.30))
+                }
+                .buttonStyle(.plain)
+            }
+
+            if let latest = Journey.latestVisit(in: visits) {
+                Text(latest.title)
+                    .font(.title3.bold())
+                    .foregroundStyle(Color(white: 0.10))
+                    .lineLimit(2)
+
+                let note = latest.notes.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !note.isEmpty {
+                    Text(note)
+                        .font(.subheadline)
+                        .foregroundStyle(Color(white: 0.30))
+                        .lineLimit(3)
+                }
+
+                if let dates = latest.dateText {
+                    Label(dates, systemImage: "calendar")
+                        .font(.footnote)
+                        .foregroundStyle(Color(white: 0.30))
+                }
+
+                if !latest.companions.isEmpty {
+                    Label(latest.companions.joined(separator: "、"), systemImage: "person.2")
+                        .font(.footnote)
+                        .foregroundStyle(Color(white: 0.30))
+                        .lineLimit(2)
+                }
+            } else {
+                Text(zh ? "这里还没有旅程" : "No journeys here yet")
+                    .font(.subheadline)
+                    .foregroundStyle(Color(white: 0.30))
+            }
+        }
+        .padding(18)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 20))
+        .shadow(color: .black.opacity(0.25), radius: 12, y: 4)
+    }
+}
+
+private struct ImportantNote: Identifiable {
+    let id = UUID()
+    let title: String
+    let body: String
+}
+
+private struct ImportantNotesSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    private let zh = AppCopyProvider.currentLanguageCode == "zh"
+
+    private var notes: [ImportantNote] {
+        [
+            ImportantNote(
+                title: zh ? "本地存储" : "Local storage",
+                body: zh
+                    ? "个人资料和旅程保存在此设备上。删除并重新安装 Waylogue 可能导致数据丢失。"
+                    : "Your profile and journeys are stored on this device. Deleting and reinstalling Waylogue may cause you to lose them."
+            )
+        ]
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(notes) { note in
+                    DisclosureGroup {
+                        Text(note.body)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, 6)
+                    } label: {
+                        Text(note.title)
+                            .font(.headline)
+                    }
+                }
+            }
+            .listStyle(.insetGrouped)
+            .navigationTitle(zh ? "重要信息" : "Important notes")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(zh ? "完成" : "Done") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
 }
 
 private struct CityPreviewSheet: View {

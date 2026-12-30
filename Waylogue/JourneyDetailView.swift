@@ -28,6 +28,7 @@ struct JourneyDetailView: View {
             }
         }
         .background(AppTheme.background.ignoresSafeArea())
+        .preferredColorScheme(.dark)
     }
 
     private func detail(for journey: Journey) -> some View {
@@ -43,24 +44,22 @@ struct JourneyDetailView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 22))
                 }
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(journey.title)
-                        .font(.largeTitle.bold())
-                        .foregroundStyle(AppTheme.primaryText)
-
-                    Label(
-                        journey.placeName,
-                        systemImage: "mappin.and.ellipse"
-                    )
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.accent)
-                }
+                Label(
+                    journey.placeName,
+                    systemImage: "mappin.and.ellipse"
+                )
+                .font(.headline)
+                .foregroundStyle(AppTheme.accent)
 
                 if WaylogueMapStyle.hasToken {
                     CityJourneyMapPreview(journey: journey)
                 }
 
                 let zh = AppCopyProvider.currentLanguageCode == "zh"
+                if !journey.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    detailSection(title: zh ? "备注" : "Notes", body: journey.notes)
+                }
+
                 if journey.startDate != nil || journey.endDate != nil {
                     HStack(spacing: 14) {
                         if let start = journey.startDate {
@@ -83,17 +82,20 @@ struct JourneyDetailView: View {
                     )
                 }
 
-                if !journey.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    detailSection(title: zh ? "备注" : "Notes", body: journey.notes)
+                let photoAlbums = Set(journey.photoAlbumIDs ?? [])
+                let videoAlbums = Set(journey.videoAlbumIDs ?? [])
+                if !photoAlbums.isEmpty || !videoAlbums.isEmpty {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text((zh ? "媒体" : "Media").uppercased())
+                            .font(.caption.weight(.semibold))
+                            .tracking(1.5)
+                            .foregroundStyle(AppTheme.secondaryText)
+                        MediaGallery(photoAlbumIDs: photoAlbums, videoAlbumIDs: videoAlbums)
+                    }
                 }
+
                 if let article = journey.article, !article.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     detailSection(title: zh ? "文章" : "Article", body: article)
-                }
-                if let photos = journey.photoIDs, !photos.isEmpty {
-                    detailCard(title: zh ? "照片" : "Photos", value: String(photos.count))
-                }
-                if let videos = journey.videoIDs, !videos.isEmpty {
-                    detailCard(title: zh ? "视频" : "Videos", value: String(videos.count))
                 }
             }
             .padding()

@@ -81,7 +81,8 @@ struct CountryMapView: View {
                 ) else { continue }
                 let id = "journey-\(journey.id.uuidString)"
                 additional.append(AtlasCity(id: id, country: country.alpha2, name: journey.destination,
-                                            names: [:], rank: 0, lon: coordinate.longitude, lat: coordinate.latitude))
+                                            names: [:], rank: 0, lon: coordinate.longitude, lat: coordinate.latitude,
+                                            province: nil))
                 destinations[key] = id
                 links[id] = journey.id
             }

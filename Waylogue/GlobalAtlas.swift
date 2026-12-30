@@ -10,6 +10,7 @@ struct AtlasCity: Codable, Identifiable, Hashable {
     let rank: Int
     let lon: Double
     let lat: Double
+    let province: AtlasProvince?
 
     var coordinate: CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: lat, longitude: lon)
@@ -23,6 +24,19 @@ struct AtlasCity: Codable, Identifiable, Hashable {
     }
 }
 
+struct AtlasProvince: Codable, Hashable {
+    let code: String
+    let en: String
+    let zh: String
+
+    var displayName: String {
+        if AppCopyProvider.currentLanguageCode == "zh" {
+            return zh.isEmpty ? en : zh
+        }
+        return en.isEmpty ? zh : en
+    }
+}
+
 enum GlobalAtlas {
     static let cities: [AtlasCity] = {
         guard let url = Bundle.main.url(forResource: "global-cities", withExtension: "json"),
@@ -31,8 +45,27 @@ enum GlobalAtlas {
     }()
     private static let byCountry = Dictionary(grouping: cities, by: \.country)
     private static let byID = Dictionary(cities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    static let countryCount = Set(cities.map { $0.country }).count
 
     static func cities(in country: String) -> [AtlasCity] { byCountry[country.uppercased()] ?? [] }
+
+    static func cities(in country: String, province code: String?) -> [AtlasCity] {
+        cities(in: country).filter { $0.province?.code == code }
+    }
+
+    static func provinces(in country: String) -> [AtlasProvince] {
+        var seen = Set<String>()
+        return cities(in: country).compactMap { city -> AtlasProvince? in
+            guard let province = city.province, seen.insert(province.code).inserted else { return nil }
+            return province
+        }.sorted {
+            $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending
+        }
+    }
+
+    static func province(code: String, in country: String) -> AtlasProvince? {
+        provinces(in: country).first { $0.code == code }
+    }
 
     static func identity(for journey: Journey) -> JourneyCityID? {
         guard let country = journey.countryCode else { return nil }

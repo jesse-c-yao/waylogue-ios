@@ -12,18 +12,54 @@ struct LocalMember: Codable, Identifiable {
     }
 }
 
+enum MemberRelationship: String, CaseIterable, Identifiable, Codable {
+    case family
+    case friend
+    case classmate
+    case colleague
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        let zh = AppCopyProvider.currentLanguageCode == "zh"
+        switch self {
+        case .family: return zh ? "家人" : "Family"
+        case .friend: return zh ? "朋友" : "Friends"
+        case .classmate: return zh ? "同学" : "Classmates"
+        case .colleague: return zh ? "同事" : "Colleagues"
+        }
+    }
+
+    static func displayName(for raw: String?) -> String {
+        guard let raw, let relationship = MemberRelationship(rawValue: raw) else {
+            let zh = AppCopyProvider.currentLanguageCode == "zh"
+            return raw ?? (zh ? "关系未设置" : "Relationship not set")
+        }
+        return relationship.displayName
+    }
+}
+
 struct LocalProfile: Codable {
     var id: UUID = UUID()
     var members: [LocalMember] = []
+    var memberGroups: [String] = []
     var displayName: String?
+    var name: String?
     var homeCountry = MapCountry(id: "CHN", alpha2: "CN", name: "China", latitude: 35, longitude: 105) {
         didSet {
-            if oldValue.alpha2 != homeCountry.alpha2 { homeCityID = nil }
+            if oldValue.alpha2 != homeCountry.alpha2 {
+                homeProvinceCode = nil
+                homeCityID = nil
+            }
         }
     }
+    var homeProvinceCode: String?
     var homeCityID: String?
     var homeCity: AtlasCity? {
         homeCityID.flatMap { GlobalAtlas.city(id: $0, in: homeCountry.alpha2) }
+    }
+    var homeProvince: AtlasProvince? {
+        homeProvinceCode.flatMap { GlobalAtlas.province(code: $0, in: homeCountry.alpha2) }
     }
 
     var familyMembers: [String] = []
@@ -44,9 +80,19 @@ struct LocalProfile: Codable {
             object["members"] = (object["familyMembers"] as? [String] ?? []).map { ["id": UUID().uuidString, "name": $0] }
             changed = true
         }
+        if object["memberGroups"] == nil {
+            object["memberGroups"] = [String]()
+            changed = true
+        }
         guard let migrated = try? JSONSerialization.data(withJSONObject: object),
-              let profile = try? JSONDecoder().decode(Self.self, from: migrated) else { return LocalProfile() }
-        if changed { defaults.set(migrated, forKey: key) }
+              var profile = try? JSONDecoder().decode(Self.self, from: migrated) else { return LocalProfile() }
+        for index in profile.members.indices where profile.members[index].relationship == nil {
+            profile.members[index].relationship = MemberRelationship.family.rawValue
+            changed = true
+        }
+        if changed, let normalized = try? JSONEncoder().encode(profile) {
+            defaults.set(normalized, forKey: key)
+        }
         return profile
     }
 }
